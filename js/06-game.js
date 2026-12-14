@@ -311,7 +311,7 @@ G.switchLock = s => { if (!G.lock) return G.toggleLock(); const p = G.pl, a0 = a
 // ── mermiler ve alan etkileri ──
 function updateProj(dt) {
   for (let i = G.proj.length - 1; i >= 0; i--) {
-    const q = G.proj[i]; q.l -= dt; if (q.wait > 0) { q.wait -= dt; continue; } if (q.home && G.state === 'play') { const a = Math.atan2(q.vx, q.vz), b = Math.atan2(G.pl.x - q.x, G.pl.z - q.z), s = hyp(q.vx, q.vz), n = turnTo(a, b, q.home * dt); q.vx = Math.sin(n) * s; q.vz = Math.cos(n) * s; }
+    const q = G.proj[i]; if (!q) continue; q.l -= dt; if (q.wait > 0) { q.wait -= dt; continue; } if (q.home && G.state === 'play') { const a = Math.atan2(q.vx, q.vz), b = Math.atan2(G.pl.x - q.x, G.pl.z - q.z), s = hyp(q.vx, q.vz), n = turnTo(a, b, q.home * dt); q.vx = Math.sin(n) * s; q.vz = Math.cos(n) * s; }
     q.x += q.vx * dt; q.z += q.vz * dt; if (q.g) { q.vy -= q.g * dt; q.y += q.vy * dt; } else { const h = World.hAt(q.x, q.z); if (h > VOID && q.k !== 'arrow') q.y = lerp(q.y, h + 1.05, dt * 5); } let dead = q.l <= 0; const fl = World.hAt(q.x, q.z);
     if (World.solid(q.x, q.z) && World.floor(q.x, q.z) > q.y - .2 || q.g && q.y < fl + .1) { dead = true; if (q.k !== 'bomb') { G.sparks([q.x, q.y, q.z], 5); if (q.k === 'arrow') sfx('tick', q.x, q.z); } }
     const a = Math.atan2(q.vx, q.vz), dir = [Math.sin(a), Math.cos(a)], pn = q.k === 'wave' ? vnorm([dir[1] * (q.tilt || 0), 1, -dir[0] * (q.tilt || 0)]) : vnorm([dir[1], .25, -dir[0]]);
