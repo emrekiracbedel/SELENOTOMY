@@ -27,7 +27,7 @@ Pencerede açmak için: `npm start -- --pencere`. Oyunda F11 tam ekranı açıp 
 - `js/`: oyunun kodu, dosyalar numara sırasıyla yüklenir
 - `js/00-dil.js`: İngilizce sözlük. Metinlerin aslı kodda Türkçe durur; yeni bir metin eklenince karşılığı buraya yazılır
 - `js/10c-dokun.js`: telefon ve tablet için dokunmatik kontroller (yalnız yatay)
-- `masaustu/`: oyun penceresi, kayıt dosyası, simge ve exe oluşturma
+- `masaustu/`: oyun penceresi, kayıt dosyası ve exe oluşturma. `npx electron masaustu/simge.js` Windows, Android ve iPhone simgelerini tek çizimden üretir
 - `indir/`: oyunun hazır Windows sürümü (Git LFS ile tutulur)
 - `mobil/`: Android ve iPhone uygulaması (Capacitor). Oyunun kendisi burada değil, paketlerken kopyalanır
 - `test/`: testler ve geliştirme araçları
@@ -54,7 +54,7 @@ npm install
 npm run iphone
 ```
 
-Çıkan dosya `indir/SELENOTOMY-iphone-proje.zip`. Mac'te açılır, `SELENOTOMY.xcodeproj` ile derlenir. İçindeki kimlik `com.selenotomy.deneme`; App Store paketi `com.selenotomy.game` olacak. Simge ve açılış resmi `npx electron mobil/simge.js` ile üretilir.
+Çıkan dosya `indir/SELENOTOMY-iphone-proje.zip`. Mac'te açılır, `SELENOTOMY.xcodeproj` ile derlenir. İçindeki kimlik `com.selenotomy.deneme`; App Store paketi `com.selenotomy.game` olacak.
 
 `DENEME=1 node mobil/kopyala.js`, oyunda kendi kendine gezip durum yazan bir sürüm çıkarır (`test/iphone.js`). Oyuncuya gidecek pakette kullanma.
 

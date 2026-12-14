@@ -2,17 +2,17 @@
   "images" : [
     {
       "idiom" : "universal",
-      "filename" : "ay1.png",
+      "filename" : "acilis1.png",
       "scale" : "1x"
     },
     {
       "idiom" : "universal",
-      "filename" : "ay2.png",
+      "filename" : "acilis2.png",
       "scale" : "2x"
     },
     {
       "idiom" : "universal",
-      "filename" : "ay3.png",
+      "filename" : "acilis3.png",
       "scale" : "3x"
     }
   ],
