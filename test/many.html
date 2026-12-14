@@ -1,0 +1,5 @@
+<!DOCTYPE html><meta charset="utf-8"><title>açılış testi</title><body style="margin:0;background:#000;color:#ccc;font:12px Consolas"><div id="f"></div><pre id="o"></pre>
+<script>
+// oyunu art arda temiz açar; her açılışta harf katmanını ölçer, bozuksa teşhis eder
+window.MANY = async (n = 12, wait = 2500, w = 1280, h = 720, page = '../index.html') => { const R = []; for (let i = 0; i < n; i++) { f.innerHTML = ''; const e = document.createElement('iframe'); e.style.cssText = `border:0;width:${w}px;height:${h}px`; e.src = page + '?m' + i + Math.random(); f.append(e); await new Promise(r => e.onload = r); await new Promise(r => setTimeout(r, wait)); const W = e.contentWindow; await new Promise(r => { const s = W.document.createElement('script'); s.src = 'test/glyph.js?' + Math.random(); s.onload = r; W.document.head.append(s); }); const a = []; for (let k = 0; k < 4; k++) { a.push(W.GLYPH()); await new Promise(r => setTimeout(r, 150)); } const bad = Math.min(...a) < 2500; R.push(bad ? [a.join(','), JSON.stringify(W.TESHIS())] : a.join(',')); o.textContent = JSON.stringify(R, null, 1); } return R; };
+</script>

@@ -1,0 +1,2 @@
+window.BAG = () => { const G = KD.G; for (const w of ['balta', 'hancer', 'mizrak', 'asa', 'kirikk', 'testere', 'orak', 'igne', 'tokmak', 'makas', 'hilal']) G.give(w, 1, true); for (const i of ['bomba', 'bicak', 'solgun', 'kul', 'tas', 'kirik', 'anahtar', 'isik_kesik', 'ruh_can', 'ruh_tazi', 'ruh_terzi', 'yuzuk_kan', 'yuzuk_kurt', 'yuzuk_demir', 'yuzuk_toz']) G.give(i, 3, true); G.S.weps.uzun = 3; G.S.souls = 9000; };
+window.CURS = () => { const e = document.querySelector('#scr .f'); return e && (e.dataset.a || e.dataset.s); };

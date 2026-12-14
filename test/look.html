@@ -1,0 +1,14 @@
+<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000}canvas{width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas>
+<script src="../js/01-math.js"></script><script src="../js/02-render.js"></script><script src="../js/03-world.js"></script><script src="../js/04-data.js"></script><script src="../js/05-rig.js"></script>
+<script>
+const c=document.getElementById('c');R.init(c);World.build();R.setStatic(World.inst);
+const mk=(t,x,z,yaw,act)=>{const f=FOES[t];return{foe:1,x,z,y:World.hAt(x,z),yaw,scale:f.scale||1,look:f.look,reach:f.reach,wpModel:f.look.wp,two:f.look.two,clock:1,spd:act?0:3,walk:1,act,lift:f.float||0}};
+window.view={x:120.5,z:200,h:13,cell:6,yaw:Math.PI/4,pitch:.74,fx:{}};
+window.show=(o={})=>{Object.assign(view,o);R.resize(view.cell);R.begin();const x=view.x,z=view.z;
+const pl={x,z,y:World.hAt(x,z),yaw:view.py??2.4,scale:1,look:CLASSES[view.cls||0].look,reach:WEAPONS[CLASSES[view.cls||0].wp].reach,wpModel:WEAPONS[CLASSES[view.cls||0].wp].model,two:WEAPONS[CLASSES[view.cls||0].wp].two,dual:WEAPONS[CLASSES[view.cls||0].wp].dual,clock:1,spd:3,walk:1,act:view.act||null};if(CLASSES[view.cls||0].shield)pl.look.shield=1;
+Rig.parts(pl,(m,M_,l,t,r,e,g,c)=>R.inst(m,M_,l,t,r,e,1,c));
+for(const e of (view.foes||[]))Rig.parts(mk(...e),(m,M_,l,t,r,em,g,c)=>R.inst(m,M_,l,t,r,em,.7,c));
+for(const l of World.lights)R.lights.push(l);R.lights.push([x,pl.y+1.8,z,7,.6,0xc4d4ff]);
+R.frame(view.cam||{tgt:[x,pl.y+.8,z],yaw:view.yaw,pitch:view.pitch,viewH:view.h},{t:3,center:[x,pl.y+1,z],waterH:World.waterNear(x,z),push:[[x,z,1.3,0]],rip:[[x,z,2.2,1],[x+.4,z+.3,1.4,1],[x,z,2.7,1]],...view.fx});};
+show({foes:[['artik',123,198,-2],['nobetci',117,203,2],['tazi',122,203,-2.4]]});
+</script>
