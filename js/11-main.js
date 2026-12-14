@@ -68,6 +68,8 @@
     if (G.state === 'dead' && G.dieT > (G.fell ? .8 : 2.2) && !UI.screen && !tr) UI.dead(); if (G.state === 'ending' && G.endT > 4 && !UI.screen && !tr) UI.ending();
     View.frame(dt, UI.mode === 'create' ? 'create' : G.state === 'title' ? 'title' : G.state === 'ending' ? 'ending' : 'play'); const lg = UI.screen === 'title' && document.getElementById('logo'); if (lg) UI.drawLogo(lg, View.t); UI.hud(dt); UI.overlay(og, use); Dokun.update(dt, use);
   }
+  // Android'in geri tuşu: menüde geri, oyunda duraklat. Başlıkta false döner, uygulama arka plana geçer
+  window.GeriTusu = () => { if (UI.tr) return true; if (UI.screen === 'title') return false; if (UI.screen) UI.back && UI.back(); else UI.pause(); return true; };
   document.addEventListener('visibilitychange', () => { Snd.pause(document.hidden); if (document.hidden) { if (playing()) UI.pause(); if (G.S && G.state === 'play') { UI.park(); G.quietSave(); } } });
   addEventListener('pagehide', () => { if (G.S && G.state === 'play') { UI.park(); G.quietSave(); } });
 

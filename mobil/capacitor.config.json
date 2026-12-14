@@ -1,0 +1,9 @@
+{
+  "appId": "com.selenotomy.game",
+  "appName": "SELENOTOMY",
+  "webDir": "www",
+  "backgroundColor": "#05070d",
+  "plugins": {
+    "SystemBars": { "hidden": true, "style": "DARK", "initialViewportFitValueHint": "cover" }
+  }
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ikiye kesilmiş ay: masaüstü simgesinin aynısı -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="360" android:viewportHeight="360">
+    <group android:translateX="180" android:translateY="180" android:rotation="-24">
+        <group>
+            <clip-path android:pathData="M-97,-7A86,86 0 0 1 75,-7Z" />
+            <path android:pathData="M-97,-7A86,86 0 0 1 75,-7Z">
+                <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="-93" android:endX="0" android:endY="79" android:startColor="#F6F1E4" android:endColor="#A9B8D8" /></aapt:attr>
+            </path>
+            <path android:fillColor="#6B3C4C74" android:pathData="M-64,-49a15,15 0 1 0 30,0a15,15 0 1 0 -30,0ZM4,-62a9,9 0 1 0 18,0a9,9 0 1 0 -18,0ZM15,-29a12,12 0 1 0 24,0a12,12 0 1 0 -24,0Z" />
+        </group>
+        <group>
+            <clip-path android:pathData="M97,7A86,86 0 0 1 -75,7Z" />
+            <path android:pathData="M97,7A86,86 0 0 1 -75,7Z">
+                <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="-79" android:endX="0" android:endY="93" android:startColor="#F6F1E4" android:endColor="#A9B8D8" /></aapt:attr>
+            </path>
+            <path android:fillColor="#6B3C4C74" android:pathData="M-23,41a12,12 0 1 0 24,0a12,12 0 1 0 -24,0ZM24,53a17,17 0 1 0 34,0a17,17 0 1 0 -34,0ZM-50,29a7,7 0 1 0 14,0a7,7 0 1 0 -14,0Z" />
+        </group>
+        <path android:fillColor="#FF4058" android:pathData="M-260,-3.5H260V3.5H-260Z" />
+    </group>
+</vector>

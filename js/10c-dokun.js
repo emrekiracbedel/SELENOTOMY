@@ -18,7 +18,7 @@ const Dokun = (() => {
   const birak = { block: () => d.block = false, light: () => d.aim = null, heavy: () => d.aim = null };
 
   // telefonda yalnız yatay: olan yerde ekranı kilitler, olmayan yerde "yan çevir" ekranı çıkar
-  const dik = matchMedia('(orientation:portrait)'); d.yatay = () => { const e = document.documentElement; if (!d.on || window.Masaustu || !e.requestFullscreen) return; (document.fullscreenElement ? Promise.resolve() : e.requestFullscreen({ navigationUI: 'hide' })).then(() => screen.orientation.lock('landscape')).catch(() => { }); };
+  const dik = matchMedia('(orientation:portrait)'); d.yatay = () => { const e = document.documentElement; if (!d.on || window.Masaustu || window.Mobil || !e.requestFullscreen) return; (document.fullscreenElement ? Promise.resolve() : e.requestFullscreen({ navigationUI: 'hide' })).then(() => screen.orientation.lock('landscape')).catch(() => { }); };
   const dikse = () => { if (!d.on || !dik.matches) return; sifir(); if (G.S) UI.pause(); };
   const ac = v => { if (d.on === v) return; d.on = v; document.body.classList.toggle('dokun', v); if (!v) sifir(); dikse(); };
   const sifir = () => { d.x = d.y = d.m = 0; d.sprint = d.block = false; d.aim = null; cubuk = null; if (kok) { kok.querySelector('.ck').classList.remove('on'); kok.querySelectorAll('.b.on').forEach(b => b.classList.remove('on')); } };
@@ -48,7 +48,7 @@ const Dokun = (() => {
   d.init = h => {
     H = h; kur(); addEventListener('pointerdown', e => { if (e.pointerType === 'touch') ac(true); }, true); addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && hyp(e.movementX, e.movementY) > 2) ac(false); }, true);
     dik.addEventListener('change', dikse); addEventListener('resize', dikse); const ad = () => { for (const k in B) B[k].setAttribute('aria-label', dil(k === 'bag' ? 'Çanta' : k === 'pause' ? 'Duraklat' : DUG.find(q => q[0] === k)[1])); }; ad(); Dil.dinle.push(ad);
-    if (matchMedia('(hover:none) and (pointer:coarse)').matches) ac(true);
+    if (window.Mobil || matchMedia('(hover:none) and (pointer:coarse)').matches) ac(true);
   };
   const ikon = (k, ad, n, yazi) => { const q = ad + '|' + yazi; if (eski[k] === q) return; eski[k] = q; B[k].innerHTML = ad ? Icon.tag(ad, n) + (yazi === '' ? '' : `<em>${yazi}</em>`) : ''; Icon.fill(B[k]); };
   d.update = (dt, use) => {

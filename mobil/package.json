@@ -1,0 +1,16 @@
+{
+  "name": "selenotomy-mobil",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "kopya": "node kopyala.js",
+    "apk": "node paketle.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  }
+}

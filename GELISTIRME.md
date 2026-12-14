@@ -29,7 +29,20 @@ Pencerede açmak için: `npm start -- --pencere`. Oyunda F11 tam ekranı açıp 
 - `js/10c-dokun.js`: telefon ve tablet için dokunmatik kontroller (yalnız yatay)
 - `masaustu/`: oyun penceresi, kayıt dosyası, simge ve exe oluşturma
 - `indir/`: oyunun hazır Windows sürümü (Git LFS ile tutulur)
+- `mobil/`: Android uygulaması (Capacitor). Oyunun kendisi burada değil, paketlerken kopyalanır
 - `test/`: testler ve geliştirme araçları
+
+## Android paketi
+
+JDK 21 ya da üstü ve Android SDK gerekir. SDK'nın yeri `mobil/android/local.properties` dosyasına `sdk.dir=...` olarak yazılır.
+
+```
+cd mobil
+npm install
+npm run apk
+```
+
+Çıkan dosya: `indir/SELENOTOMY-android.apk`. Bu bir deneme paketidir; mağaza için imzalı paket (AAB) ayrıca üretilir.
 
 ## Testler
 
