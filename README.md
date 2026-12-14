@@ -1,30 +1,37 @@
 # SELENOTOMY
 
-Tarayıcıda çalışan, izometrik, ASCII görünümlü souls-like oyun. Kurulum ya da derleme gerekmez, dış bağımlılığı yoktur.
+Windows için izometrik, ASCII görünümlü souls-like oyun. Steam'de çıkması planlanıyor.
 
-## Çalıştırma
+## Oyunu exe yapma
 
-Proje klasöründe bir yerel sunucu aç:
+Bilgisayarda Node.js (22.12 ya da üstü) kurulu olmalı.
 
 ```
-python -m http.server 8471
+npm install
+npm run exe
 ```
 
-Sonra tarayıcıda `http://localhost:8471` adresine git. WebGL2 gerekir, tarayıcıda donanım hızlandırma açık olmalı.
+Oyun `dist/SELENOTOMY-win32-x64/` klasöründe oluşur, `SELENOTOMY.exe` ile açılır. Exe yanındaki dosyalar olmadan çalışmaz, klasörü bütün olarak taşı.
+
+## Geliştirirken açma
+
+```
+npm start
+```
+
+Pencerede açmak için: `npm start -- --pencere`. Oyunda F11 tam ekranı açıp kapatır.
+
+## Kayıtlar
+
+Windows'ta `%APPDATA%\SELENOTOMY\kayit.json` dosyasında durur. Yanındaki `.yedek` dosyası bir önceki kayıttır.
 
 ## Klasörler
 
-- `index.html`: sayfa, arayüz stilleri ve dosyaların yüklenme sırası
+- `index.html`: ekran, arayüz stilleri ve dosyaların yüklenme sırası
 - `js/`: oyunun kodu, dosyalar numara sırasıyla yüklenir
+- `masaustu/`: oyun penceresi, kayıt dosyası, simge ve exe oluşturma
 - `test/`: testler ve geliştirme araçları
 
 ## Testler
 
-```
-node test/world.test.js
-node test/sim.test.js
-node test/demirci.test.js
-node test/mola.test.js
-node test/sirlar.test.js
-node test/kilit.test.js
-```
+`node test/world.test.js` gibi tek tek çalıştırılır: `world`, `sim`, `demirci`, `mola`, `sirlar`, `kilit`.

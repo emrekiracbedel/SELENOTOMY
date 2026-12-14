@@ -1,0 +1,16 @@
+{
+  "name": "selenotomy",
+  "productName": "SELENOTOMY",
+  "version": "0.1.0",
+  "description": "İzometrik, ASCII görünümlü souls-like oyun",
+  "private": true,
+  "main": "masaustu/main.js",
+  "scripts": {
+    "start": "electron .",
+    "exe": "node masaustu/paketle.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.7.0"
+  }
+}
