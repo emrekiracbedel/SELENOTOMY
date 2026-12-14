@@ -91,7 +91,7 @@ const View = (() => {
   function follow(dt) {
     const p = G.pl, b = G.boss, H0 = b ? (b.scale > 2 ? 17 : 15) : G.zone === 7 ? 10.5 : 12.5; let x = p.x, z = p.z, y = p.y + .8; const L = G.lock || b; if (L && G.state === 'play') { const d = dist(p, L), k = Math.min(.5, 4.2 / (d + .1)) * .86; x = lerp(p.x, L.x, k); z = lerp(p.z, L.z, k); } else if (G.state === 'play' && G.I && G.I.aim !== null && G.I.aimD) { const d = Math.min(1.6, G.I.aimD * .14); x += Math.sin(G.I.aim) * d; z += Math.cos(G.I.aim) * d; }
     if (G.state === 'dead') { const q = Debris.list.filter(d => d.id === .3).pop(); if (q && !G.fell) { x = lerp(x, q.pos[0], .5); z = lerp(z, q.pos[2], .5); } } const k = 1 - Math.exp(-dt * (G.state === 'dead' ? 2.5 : 7)), T = v.cam.tgt; if (hyp(T[0] - x, T[2] - z) > 22) v.cam.tgt = [x, y, z]; else { T[0] = lerp(T[0], x, k); T[1] = lerp(T[1], y, k * .7); T[2] = lerp(T[2], z, k); }
-    const want = G.state === 'dead' ? 6.4 : H0 * v.zoom * (p.sit && !(p.act && p.act.type === 'rest') ? (1 - .26 * smooth(p.sit)) * (1 + Mola.uzak()) : 1); v.cam.viewH = lerp(v.cam.viewH, want, 1 - Math.exp(-dt * 2)); if (Math.abs(v.cam.viewH - want) < .02) v.cam.viewH = want;
+    const want = G.state === 'dead' ? 6.4 : H0 * (Dokun.on ? .9 : 1) * v.zoom * (p.sit && !(p.act && p.act.type === 'rest') ? (1 - .26 * smooth(p.sit)) * (1 + Mola.uzak()) : 1); v.cam.viewH = lerp(v.cam.viewH, want, 1 - Math.exp(-dt * 2)); if (Math.abs(v.cam.viewH - want) < .02) v.cam.viewH = want;
   }
 
   // çimeni kim, nerede yatırıyor: [x, z, yarıçap, dışa yürüyen titreşimin yarıçapı]

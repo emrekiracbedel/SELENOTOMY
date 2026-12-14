@@ -1,7 +1,7 @@
 // kilitliyken her hareket düşmana bakarak mı yapılıyor? node test/kilit.test.js
 const fs=require('fs'),vm=require('vm'),path=require('path');const d=path.join(__dirname,'..','js');
 const ctx=vm.createContext({console,Math,performance,localStorage:{getItem(){return null},setItem(){}}});
-const src=['01-math.js','03-world.js','04-data.js','05-rig.js','06-game.js','06a-sirlar.js','06b-demirci.js','06c-mola.js','06d-sahne.js','07-ai.js'].map(f=>fs.readFileSync(path.join(d,f),'utf8').replace(/^'use strict';/,'')).join('\n');
+const src=['00-dil.js','01-math.js','03-world.js','04-data.js','05-rig.js','06-game.js','06a-sirlar.js','06b-demirci.js','06c-mola.js','06d-sahne.js','07-ai.js'].map(f=>fs.readFileSync(path.join(d,f),'utf8').replace(/^'use strict';/,'')).join('\n');
 vm.runInContext('const R={ok:false};'+src+';Object.assign(this,{G,AI,World,angTo,angDiff,dist,Rig,M});',ctx);const {G,World,angTo,angDiff,dist,Rig}=ctx;let kotu=0;
 const kur=kilit=>{const S=G.newSave(0,'t','surgun','yok');S.fresh=true;G.load(S);G.foes.length=0;G.I={press:{},mag:0,dir:0,aim:null,aimD:0,block:false,sprint:false};const p=G.pl;p.x=120;p.z=104;p.y=5;p.safe=[120,104];const e=G.mkFoe('artik',120,99,{yaw:0});e.calm=1;e.hp=e.hpM=1e6;p.yaw=angTo(p,e);if(kilit)G.lock=e;return[p,e];};
 const der=r=>Math.round(r*180/Math.PI);

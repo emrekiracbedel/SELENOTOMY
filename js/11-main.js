@@ -10,7 +10,7 @@
     const s = UI.opt.size, w = innerWidth; R.resize(clamp(Math.round(w / [320, 250, 200, 150][s]), [3, 4, 5, 6][s], [5, 8, 10, 13][s]));
     const d = Math.min(2, devicePixelRatio || 1); ov.width = w * d; ov.height = innerHeight * d; og.setTransform(d, 0, 0, d, 0, 0);
   }
-  UI.resize = resize; addEventListener('resize', resize);
+  UI.resize = resize; addEventListener('resize', resize); document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false }); // iki parmak sayfayı büyütmesin
 
   // ── klavye ve fare ──
   const playing = () => G.state === 'play' && !UI.screen && !UI.tr;
@@ -30,7 +30,7 @@
   addEventListener('keyup', e => keys.delete(e.code));
   addEventListener('blur', () => { keys.clear(); blockM = false; if (playing()) UI.pause(); });
   addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; mouseOn = true; UI.kb = false; if (Math.abs(e.movementX) + Math.abs(e.movementY) > 2) UI.pad = false; });
-  addEventListener('pointerdown', () => Snd.start());
+  for (const t of ['pointerdown', 'pointerup', 'click']) addEventListener(t, () => Snd.start()); // dokunmatikte ses ancak parmak kalkınca açılabiliyor
   cv.addEventListener('mousedown', e => { if (!playing()) return; e.preventDefault(); mouseOn = true; if (e.button === 0) press.light = true; else if (e.button === 2) press.heavy = true; else if (e.button === 1) G.toggleLock(); });
   addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('wheel', e => { if (!playing()) return; if (G.lock && !G.boss) { if (wheelT <= 0) { G.switchLock(e.deltaY > 0 ? 1 : -1); wheelT = .18; } } else View.zoom = clamp(View.zoom * (e.deltaY > 0 ? 1.08 : .925), .62, 1.5); }, { passive: true }); let wheelT = 0;
@@ -49,6 +49,7 @@
     let x = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0), y = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0), m = x || y ? 1 : 0; I.block = keys.has('KeyQ'); I.sprint = keys.has('ShiftLeft') || keys.has('ShiftRight');
     const c = View.cam, ry = Math.sin(c.yaw), rx = Math.cos(c.yaw), toW = (a, b) => Math.atan2(rx * a - ry * b, -ry * a - rx * b); // ekran yönü → dünya yönü
     I.aim = null; I.aimD = 0; if (g && UI.pad) { const q = hyp(g.lx, g.ly); if (q > .22) { x = g.lx; y = -g.ly; m = Math.min(1, (q - .12) / .75); } I.block = I.block || g.b[4]; I.sprint = I.sprint || g.b[1]; if (hyp(g.rx, g.ry) > .4) { I.aim = toW(g.rx, -g.ry); I.aimD = 8 * hyp(g.rx, g.ry); } }
+    else if (Dokun.on) { const D = Dokun; x = D.x; y = D.y; m = D.m; I.block = D.block; I.sprint = D.sprint; if (D.aim) { I.aim = toW(D.aim[0], D.aim[1]); I.aimD = 4; } else if (D.hedef && D.hedef.hp > 0) { I.aim = angTo(p, D.hedef); I.aimD = dist(p, D.hedef); } }
     else if (mouseOn && R.vp) { const s = R.project([p.x, p.y + .9, p.z]), k = c.viewH / innerHeight, a = (mx - s[0]) * k, b = -(my - s[1]) * k / Math.sin(c.pitch); if (hyp(a, b) > .3) { I.aim = toW(a, b); I.aimD = hyp(a, b); } }
     I.mag = m; if (m) I.dir = toW(x, y);
   }
@@ -65,10 +66,10 @@
     if (run) { acc += dt; let n = 0; while (acc >= STEP && n++ < 5) { G.step(STEP); acc -= STEP; } if (n >= 5) acc = 0; } else acc = 0; Mola.update(dt, run);
     if (G.state === 'play' && !UI.screen) { use = G.boss || G.pl.act && G.pl.act.type !== 'guard' ? null : G.findUse(); if ((autoT += dt) > 20) { autoT = 0; if (!G.boss && !G.foes.some(e => e.mode === 'hunt')) { UI.park(); G.quietSave(); } } } else use = null;
     if (G.state === 'dead' && G.dieT > (G.fell ? .8 : 2.2) && !UI.screen && !tr) UI.dead(); if (G.state === 'ending' && G.endT > 4 && !UI.screen && !tr) UI.ending();
-    View.frame(dt, UI.mode === 'create' ? 'create' : G.state === 'title' ? 'title' : G.state === 'ending' ? 'ending' : 'play'); const lg = UI.screen === 'title' && document.getElementById('logo'); if (lg) UI.drawLogo(lg, View.t); UI.hud(dt); UI.overlay(og, use);
+    View.frame(dt, UI.mode === 'create' ? 'create' : G.state === 'title' ? 'title' : G.state === 'ending' ? 'ending' : 'play'); const lg = UI.screen === 'title' && document.getElementById('logo'); if (lg) UI.drawLogo(lg, View.t); UI.hud(dt); UI.overlay(og, use); Dokun.update(dt, use);
   }
   document.addEventListener('visibilitychange', () => { Snd.pause(document.hidden); if (document.hidden) { if (playing()) UI.pause(); if (G.S && G.state === 'play') { UI.park(); G.quietSave(); } } });
   addEventListener('pagehide', () => { if (G.S && G.state === 'play') { UI.park(); G.quietSave(); } });
 
-  UI.loadOpt(); UI.apply(); World.build(); R.setStatic(World.inst); UI.title(); requestAnimationFrame(frame); window.KD = { G, AI, UI, View, World, R, Debris, FOES, Snd, tick };
+  UI.loadOpt(); Dokun.init({ press, playing, act: doUse, swap: swapWep }); UI.apply(); World.build(); R.setStatic(World.inst); UI.title(); requestAnimationFrame(frame); window.KD = { G, AI, UI, View, World, R, Debris, FOES, Snd, tick };
 })();

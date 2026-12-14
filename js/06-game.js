@@ -109,7 +109,7 @@ G.ezik = []; G.ez = (x, z, f) => {
   const cim = World.matAt(x, z) === 15, y = World.hAt(x, z); if (y <= VOID) return; G.ezik = G.ezik.filter(q => G.t >= q.t && G.t - q.t < 4.2 && hyp(q.x - x, q.z - z) > .7).slice(-2); G.ezik.push({ x, z, f, t: G.t });
   if (cim) for (let i = 0; i < 34; i++) { const a = rnd(TAU), v = rnd(1.2, 4.6), r = rnd(.2, .9); G.bits.push({ x: x + Math.sin(a) * r, y: y + rnd(.05, .25), z: z + Math.cos(a) * r, vx: Math.sin(a) * v, vy: rnd(1.6, 4.8), vz: Math.cos(a) * v, l: rnd(.7, 1.6), s: rnd(.05, .1), red: 0, em: .3, g: 7, tint: [0x4fae6c, 0x78d08a, 0x3c8a5c][i % 3] }); }
 };
-G.say = (e, txt, o = {}) => { if (txt) G.floats.push({ e, txt, t: 0, T: o.T || 1.3, red: o.red, dy: o.dy || 0, big: o.big, sz: o.sz }); };
+G.say = (e, txt, o = {}) => { if (txt) G.floats.push({ e, txt: dil(txt), t: 0, T: o.T || 1.3, red: o.red, dy: o.dy || 0, big: o.big, sz: o.sz }); };
 G.rip = []; G.ripple = (x, z, s = 1) => { G.rip.push([x, z, G.t, s]); if (G.rip.length > 14) G.rip.shift(); };
 G.hitstop = t => { G.stop = Math.max(G.stop, t); };
 
@@ -192,7 +192,7 @@ G.hitFoe = (e, dmg, po, dir, plane, o = {}) => {
     e.pz += po * 1.2; sfx('block', e.x, e.z); G.sparks([e.x + Math.sin(e.yaw) * .5, e.y + 1.1, e.z + Math.cos(e.yaw) * .5], 8, { sp: 5 }); G.hitstop(.03); e.hp -= dmg * .12; if (e.pz >= f.poise) { breakFoe(e); if (o.heavy && rnd() < .5) sever(e, 'aL', dir); } else e.counter = 1; if (e.hp > 0) return;
   }
   dmg = dmg * mul * rnd(.95, 1.05); e.hp -= dmg; e.flash = .1; G.hitstop(crit ? .16 : .035 + Math.min(.05, dmg / 2400)); sfx(crit ? 'crit' : 'flesh', e.x, e.z); G.blood([e.x, clamp(plane.p[1], e.y + .3, e.y + e.h), e.z], dir, crit ? 34 : 9 + Math.min(14, dmg / 9)); G.shake = Math.max(G.shake, .12 + Math.min(.3, dmg / 400));
-  G.floats.push({ x: e.x, y: e.y + e.h * .85, z: e.z, txt: Math.round(dmg) + (txt ? ' ' + txt : ''), t: 0, T: .9, red: crit, num: 1 }); if (o.bleed) { e.bl += o.bleed; if (e.bl >= 100) { e.bl = 0; const b = 45 + e.hpM * (f.boss ? .055 : .16); e.hp -= b; G.blood([e.x, e.y + e.h * .6, e.z], dir, 40, 6); G.say(e, 'KANAMA ' + Math.round(b), { red: 1 }); sfx('crit', e.x, e.z); } }
+  G.floats.push({ x: e.x, y: e.y + e.h * .85, z: e.z, txt: Math.round(dmg) + (txt ? ' ' + dil(txt) : ''), t: 0, T: .9, red: crit, num: 1 }); if (o.bleed) { e.bl += o.bleed; if (e.bl >= 100) { e.bl = 0; const b = 45 + e.hpM * (f.boss ? .055 : .16); e.hp -= b; G.blood([e.x, e.y + e.h * .6, e.z], dir, 40, 6); G.say(e, dil('KANAMA {0}', Math.round(b)), { red: 1 }); sfx('crit', e.x, e.z); } }
   if (e.hp <= 0) return G.kill(e, plane, dir);
   if (!f.boss && !f.beast && e.hp < e.hpM * .45 && !e.cutOnce && dmg > e.hpM * .12 && rnd() < (f.elite ? .22 : .4)) { e.cutOnce = 1; sever(e, rnd() < .5 ? 'aR' : 'aL', dir); e.pz += f.poise * .5; }
   e.kx += dir[0] * 12 * po / (f.poise + 40) / e.scale; e.kz += dir[1] * 12 * po / (f.poise + 40) / e.scale; e.pz += crit ? 0 : po; e.pzT = 3.5; const hyper = e.act && e.act.type === 'atk' && (e.act.m.hy || f.boss);
@@ -200,7 +200,7 @@ G.hitFoe = (e, dmg, po, dir, plane, o = {}) => {
 };
 function killNpc(e, plane, dir) {
   G.npcs.splice(G.npcs.indexOf(e), 1); const hd = { x: e.x + dir[0] * 1.2, z: e.z + dir[1] * 1.2 }; if (World.solid(hd.x, hd.z) || World.hAt(hd.x, hd.z) <= VOID) { hd.x = e.x; hd.z = e.z; } const E = { ...e, lost: { head: 1 } }; G.S.npc[e.id] = hd; splitBody(E, { n: plane.n, p: plane.p }, dir);
-  G.heads.push({ id: e.id, name: e.name, x: hd.x, z: hd.z, y: World.hAt(hd.x, hd.z), look: e.look }); G.S.cuts++; sfx('crit', e.x, e.z); G.msg(e.name + ' ikiye ayrıldı. Kafa hâlâ konuşuyor.'); if (e.id === 'mirk') G.give('bomba', 3); if (e.id === 'osk') G.give('tas', 1); if (e.id === 'sus') G.give('solgun', 2);
+  G.heads.push({ id: e.id, name: e.name, x: hd.x, z: hd.z, y: World.hAt(hd.x, hd.z), look: e.look }); G.S.cuts++; sfx('crit', e.x, e.z); G.msg(dil('{0} ikiye ayrıldı. Kafa hâlâ konuşuyor.', dil(e.name))); if (e.id === 'mirk') G.give('bomba', 3); if (e.id === 'osk') G.give('tas', 1); if (e.id === 'sus') G.give('solgun', 2);
 }
 G.kill = (e, plane, dir) => {
   const f = e.f; if (f.boom && !e.dying) { e.dying = .95; e.swell = 1; e.act = { type: 'stag', t: 0, T: 2 }; G.say(e, 'GELİYOR...', { red: 1 }); sfx('swell', e.x, e.z); return; }
@@ -347,7 +347,7 @@ G.startBoss = id => { const e = G.foes.find(q => q.arena && q.arena.id === id); 
 G.findUse = () => {
   const p = G.pl, L = []; const add = (o, d, txt, fn) => { if (d < 1) L.push({ d, txt, fn, x: o.x, z: o.z, y: (o.y ?? World.hAt(o.x, o.z)) + 1.5 }); };
   for (const k of World.kors) add(k, dist(p, k) / 2, k.lit ? 'Dinlen' : 'Kor\'u yak', () => G.useKor(k)); if (G.S.stain) add(G.S.stain, dist(p, G.S.stain) / 1.5, 'Ruhlarını geri al', () => { G.S.souls += G.S.stain.n; G.ui.souls && G.ui.souls(G.S.stain.n); G.S.stain = null; sfx('soul'); G.msg('Ruhlar geri döndü. Biraz soğumuşlar.'); });
-  for (const i of World.items) if (!G.S.items[i.id]) add(i, dist(p, i) / 1.5, 'Al', () => { G.S.items[i.id] = 1; G.give(i.it, i.n); sfx('pickup'); }); for (const n of G.npcs) if (!n.angry) add(n, dist(p, n) / 2.1, 'Konuş: ' + n.name, () => G.ui.talk(n.id, false)); for (const n of G.heads) add(n, dist(p, n) / 1.6, 'Kafayla konuş', () => G.ui.talk(n.id, true));
+  for (const i of World.items) if (!G.S.items[i.id]) add(i, dist(p, i) / 1.5, 'Al', () => { G.S.items[i.id] = 1; G.give(i.it, i.n); sfx('pickup'); }); for (const n of G.npcs) if (!n.angry) add(n, dist(p, n) / 2.1, dil('Konuş: {0}', dil(n.name)), () => G.ui.talk(n.id, false)); for (const n of G.heads) add(n, dist(p, n) / 1.6, 'Kafayla konuş', () => G.ui.talk(n.id, true));
   for (const g of World.gates) if (!g.open) { let d = 99; for (const c of g.cells) d = Math.min(d, hyp(c[0] + .5 - p.x, c[1] + .5 - p.z)); add(g, d / 1.9, g.kind === 'fog' ? 'Sisi geç' : g.kind === 'great' ? 'Kapıyı dinle' : g.kind === 'seal' ? 'İncele' : 'Kapıyı aç', () => G.useGate(g)); }
   Giz.uses(add, p); if (G.threadUp) add({ x: G.endX(), z: G.endZ() }, hyp(G.endX() - p.x, G.endZ() - p.z) / 2, 'Son ipliği bağla   (ya da kes)', () => G.ending('bagla')); L.sort((a, b) => a.d - b.d); return L[0] || null;
 };
@@ -356,7 +356,7 @@ G.useGate = g => {
   if (g.kind === 'seal') { G.msg(g.hint); sfx('tick'); return; }
   if (g.kind === 'door') { const s = g.from[0] ? (p.x - g.x) * g.from[0] : (p.z - g.z) * g.from[1]; if (s < 0) { G.msg('Bu taraftan açılmıyor.'); sfx('tick'); return; } }
   if (g.kind === 'lock') { if (!G.has(g.key)) { G.msg('Kilitli. Anahtar deliği paslı.'); sfx('tick'); return; } G.S.inv[g.key]--; }
-  if (g.kind === 'great') { const n = GREAT.filter(k => G.has(k)).length; if (n < 3) { G.msg(n ? `Kapı ${n} büyük ruh duyuyor. Üç istiyor.` : 'Kapı nefes alıyor. Üç büyük ruh istiyor.'); sfx('roar', g.x, g.z, .4); return; } } World.openGate(g); G.S.gates[g.id] = 1; G.shake = .5; sfx('gate', g.x, g.z); G.msg((g.name || 'Kapı') + ' açıldı.'); G.save();
+  if (g.kind === 'great') { const n = GREAT.filter(k => G.has(k)).length; if (n < 3) { G.msg(n ? dil('Kapı {0} büyük ruh duyuyor. Üç istiyor.', n) : 'Kapı nefes alıyor. Üç büyük ruh istiyor.'); sfx('roar', g.x, g.z, .4); return; } } World.openGate(g); G.S.gates[g.id] = 1; G.shake = .5; sfx('gate', g.x, g.z); G.msg(dil('{0} açıldı.', dil(g.name || 'Kapı'))); G.save();
 };
 G.useKor = k => { if (G.boss) return; const S = G.S; S.fresh = false; if (!k.lit) { k.lit = true; S.lit[k.id] = 1; S.kor = k.id; korLight(k); G.ui.banner && G.ui.banner('KOR YANDI', k.name, 2.6, 2); sfx('kor', k.x, k.z); G.sparks([k.x, k.y + 1, k.z], 50, { sp: 5, g: -3, l: 2.5 }); G.pl.hp = G.maxHp(); G.pl.flask = S.flaskMax; G.save(); return; } S.kor = k.id; G.rest(k); G.ui.rest && G.ui.rest(k); };
 G.rest = k => { const p = G.pl; p.hp = G.maxHp(); p.st = G.maxSt(); p.oz = G.maxOz(); p.flask = G.S.flaskMax; p.act = { type: 'rest', t: 0, T: 1e9 }; p.yaw = angTo(p, k); G.restoreArena(); G.populate(); sfx('rest'); G.save(); };

@@ -1,7 +1,7 @@
 // demirci: birkaç vuruş konuşur, sonra tutar ve yerden yere vurur. node test/demirci.test.js
 const fs=require('fs'),vm=require('vm'),path=require('path');const d=path.join(__dirname,'..','js');
 const depo={};const ctx=vm.createContext({console,Math,performance,localStorage:{getItem:k=>depo[k]??null,setItem:(k,v)=>{depo[k]=v;},removeItem:k=>{delete depo[k];}}});
-const src=['01-math.js','03-world.js','04-data.js','05-rig.js','06-game.js','06a-sirlar.js','06b-demirci.js','06c-mola.js','06d-sahne.js','07-ai.js'].map(f=>fs.readFileSync(path.join(d,f),'utf8').replace(/^'use strict';/,'')).join('\n');
+const src=['00-dil.js','01-math.js','03-world.js','04-data.js','05-rig.js','06-game.js','06a-sirlar.js','06b-demirci.js','06c-mola.js','06d-sahne.js','07-ai.js'].map(f=>fs.readFileSync(path.join(d,f),'utf8').replace(/^'use strict';/,'')).join('\n');
 vm.runInContext('const R={ok:false};'+src+';Object.assign(this,{G,AI,World,Usta,CLASSES,Save,dist,angTo,stand,Rig});',ctx);
 const {G,World,CLASSES,Save,dist,angTo,stand}=ctx;let kotu=0;const ok=(c,m)=>{if(!c){kotu++;console.log('KÖTÜ ',m);}return c;};
 const yeni=cls=>{const S=G.newSave(0,'t',cls,'yok');S.fresh=true;G.I={press:{},mag:0,dir:0,aim:null,aimD:0,block:false,sprint:false};G.load(S);G.foes.length=0;return G.npcs.find(n=>n.id==='osk');};

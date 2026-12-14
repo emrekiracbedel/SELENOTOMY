@@ -1,7 +1,7 @@
 // uzun süre durunca çökme ve silaha özel bekleyiş. node test/mola.test.js
 const fs=require('fs'),vm=require('vm'),path=require('path');const d=path.join(__dirname,'..','js');
 const ctx=vm.createContext({console,Math,performance,localStorage:{getItem:()=>null,setItem(){},removeItem(){}}});
-const src=['01-math.js','03-world.js','04-data.js','05-rig.js','06-game.js','06a-sirlar.js','06b-demirci.js','06c-mola.js','06d-sahne.js','07-ai.js'].map(f=>fs.readFileSync(path.join(d,f),'utf8').replace(/^'use strict';/,'')).join('\n');
+const src=['00-dil.js','01-math.js','03-world.js','04-data.js','05-rig.js','06-game.js','06a-sirlar.js','06b-demirci.js','06c-mola.js','06d-sahne.js','07-ai.js'].map(f=>fs.readFileSync(path.join(d,f),'utf8').replace(/^'use strict';/,'')).join('\n');
 vm.runInContext('const R={ok:false,lights:[],line:(...a)=>{for(const v of a)if(!Number.isFinite(v))throw Error("çizgi NaN "+a);R.n=(R.n||0)+1;},inst:(m,a)=>{for(const v of a)if(!Number.isFinite(v))throw Error("hayal NaN");R.hy=(R.hy||0)+1;}};'+src+';Object.assign(this,{R,G,AI,World,Mola,CLASSES,WEAPONS,Rig,M});',ctx);
 const {R,G,World,Mola,CLASSES,WEAPONS,Rig}=ctx;let kotu=0;const ok=(c,m)=>{if(!c){kotu++;console.log('KÖTÜ ',m);}return c;};
 const yeni=(cls,wp)=>{const S=G.newSave(0,'t',cls,'yok');S.fresh=true;G.I={press:{},mag:0,dir:0,aim:null,aimD:0,block:false,sprint:false};G.load(S);G.foes.length=0;if(wp){G.S.weps[wp]=0;G.S.wp=wp;G.setWeapon();}return G.pl;};

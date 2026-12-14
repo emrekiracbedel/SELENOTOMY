@@ -1,7 +1,7 @@
 // görüntüsüz dövüş testi: basit bir bot oyuncu her düşmanla dövüşür. node test/sim.test.js [tur]
 const fs=require('fs'),vm=require('vm'),path=require('path');const d=path.join(__dirname,'..','js');
 const ctx=vm.createContext({console,Math,performance,localStorage:{getItem(){return null},setItem(){}}});
-const src=['01-math.js','03-world.js','04-data.js','05-rig.js','06-game.js','06a-sirlar.js','06b-demirci.js','06c-mola.js','06d-sahne.js','07-ai.js'].map(f=>fs.readFileSync(path.join(d,f),'utf8').replace(/^'use strict';/,'')).join('\n');
+const src=['00-dil.js','01-math.js','03-world.js','04-data.js','05-rig.js','06-game.js','06a-sirlar.js','06b-demirci.js','06c-mola.js','06d-sahne.js','07-ai.js'].map(f=>fs.readFileSync(path.join(d,f),'utf8').replace(/^'use strict';/,'')).join('\n');
 vm.runInContext('const R={ok:false};'+src+';Object.assign(this,{G,AI,World,FOES,CLASSES,WEAPONS,Debris,dist,angTo,rnd,ARENA_BOSS});',ctx);
 const {G,AI,World,FOES,CLASSES,WEAPONS,Debris,dist,angTo,ARENA_BOSS}=ctx;
 const N=+process.argv[2]||6,DT=1/60,SK=+process.argv[4]||.8;

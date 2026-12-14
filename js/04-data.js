@@ -139,3 +139,4 @@ const TALK = {
 };
 const BARKS = { artik: ['HRAA!', 'ET!', 'GEL!'], okcu: ['DUR!', 'NİŞAN!'], nobetci: ['GEÇEMEZSİN!', 'SAF TUT!'], sovalye: ['...', 'DİZ ÇÖK.'], rahip: ['ŞŞŞ...', 'FISILDA...'], siskin: ['HUOO...', 'ŞİŞTİM!'], dikilmis: ['BİZ!', 'İKİMİZ!'], can: ['DAN!', 'DAN! DAN!'], terzi: ['DUYDUM.', 'KIPIRDAMA.'], son: ['YİNE SEN.', 'KES.'] };
 const DEATH_LINES = ['Yarın olurdu, o da yarım.', 'İki parça hâlinde daha az yer kaplıyorsun.', 'Yere düşen ruhlar seni bekliyor.', 'O kadar yuvarlandın, tam da oraya yuvarlandın.', 'Düşman sana iyi günler diler.', 'Bir daha. Biraz daha sabırlı.', 'Şişeyi içerken bakıyordu.', 'Seni tanıyor artık. Değiş.'];
+for (const t of [STATS, WEAPONS, CLASSES, GIFTS, ITEMS, LORE, FOES, TALK, BARKS, DEATH_LINES]) Dil.bagla(t);
