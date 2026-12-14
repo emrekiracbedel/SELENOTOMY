@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   paket:
-    runs-on: macos-26
+    runs-on: macos-26-intel # Apple çipli olanlarda boş makine bulunmayabiliyor
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
@@ -32,7 +32,7 @@ jobs:
         working-directory: mobil
         run: |
           C=$GITHUB_WORKSPACE/cikti; DENEME=1 node kopyala.js; P=$RUNNER_TEMP/SELENOTOMY-iphone; rm -rf $P/App/public && cp -R www $P/App/public; cd $P
-          xcodebuild -project SELENOTOMY.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath ../s ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build > $C/sanal.log 2>&1 || { tail -60 $C/sanal.log; exit 1; }
+          xcodebuild -project SELENOTOMY.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath ../s ARCHS=$(uname -m) CODE_SIGNING_ALLOWED=NO build > $C/sanal.log 2>&1 || { tail -60 $C/sanal.log; exit 1; }
           R=$(xcrun simctl list runtimes ios -j | python3 -c "import json,sys;print([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r['isAvailable']][-1])"); echo "$R" | tee -a $C/xcode.txt
           T=$(xcrun simctl create sinama com.apple.CoreSimulator.SimDeviceType.iPhone-13 "$R"); xcrun simctl boot $T; xcrun simctl bootstatus $T
           xcrun simctl install $T ../s/Build/Products/Debug-iphonesimulator/App.app
