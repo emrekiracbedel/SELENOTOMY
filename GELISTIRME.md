@@ -46,15 +46,17 @@ npm run apk
 
 ## iPhone paketi
 
-Mac'te Xcode ile açılan hazır proje: `cd mobil && npm install && npm run iphone`. Çıkan dosya `indir/SELENOTOMY-iphone-proje.zip`, Mac'te başka hiçbir kurulum istemez. İçindeki kimlik `com.selenotomy.deneme`; App Store paketi `com.selenotomy.game` olacak.
-
-Aynı zip'i GitHub'ın Mac'i de derleyip sanal telefonda dener (`.github/workflows/iphone.yml`). Her çalıştırma hesabın aylık ücretsiz hakkından birkaç dakika yer.
+Mac ve Xcode gerekir. Mac'te başka kurulum istemeyen hazır projeyi üretmek için:
 
 ```
-git push origin main:iphone
+cd mobil
+npm install
+npm run iphone
 ```
 
-Sonuç `iphone-paket` dalına düşer: `SELENOTOMY-iphone.ipa` (imzasız), sanal iPhone 13'ün ekran görüntüleri ve kayıtlar. İmza, telefona kurulurken atılır. Simge ve açılış resmi `npx electron mobil/simge.js` ile üretilir.
+Çıkan dosya `indir/SELENOTOMY-iphone-proje.zip`. Mac'te açılır, `SELENOTOMY.xcodeproj` ile derlenir. İçindeki kimlik `com.selenotomy.deneme`; App Store paketi `com.selenotomy.game` olacak. Simge ve açılış resmi `npx electron mobil/simge.js` ile üretilir.
+
+`DENEME=1 node mobil/kopyala.js`, oyunda kendi kendine gezip durum yazan bir sürüm çıkarır (`test/iphone.js`). Oyuncuya gidecek pakette kullanma.
 
 ## Testler
 
