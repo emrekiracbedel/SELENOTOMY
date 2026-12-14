@@ -56,7 +56,7 @@
   // ── ana döngü ──
   let lastT = performance.now(), acc = 0, autoT = 0; const STEP = 1 / 60;
   function frame(now) {
-    requestAnimationFrame(frame); let dt = Math.min(.1, (now - lastT) / 1000); lastT = now; if (dt <= 0) return;
+    requestAnimationFrame(frame); const sinir = [60, 120, 0][UI.opt.kare]; if (sinir && now - lastT < 1000 / sinir - 1.2) return; let dt = Math.min(.1, (now - lastT) / 1000); lastT = now; if (dt <= 0) return;
     try { tick(dt); } catch (e) { if (!frame.err) { frame.err = 1; console.error(e); } }
   }
   function tick(dt) {

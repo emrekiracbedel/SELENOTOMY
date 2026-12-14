@@ -1,7 +1,7 @@
 'use strict';
 // ───────────── arayüz: menüler, HUD, konuşma, ölüm ve bitiş ekranları ─────────────
 const UI = (() => {
-  const $ = id => document.getElementById(id), u = { opt: { blood: true, shake: true, mono: false, size: 1, bright: 1, ana: .8, ses: .9, muzik: .6 }, screen: null, back: null }; const scr = $('scr');
+  const $ = id => document.getElementById(id), u = { opt: { blood: true, shake: true, mono: false, size: 1, kare: 1, bright: 1, ana: .8, ses: .9, muzik: .6 }, screen: null, back: null }; const scr = $('scr');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), cut = (t, on) => `<span class="cut${on ? ' on' : ''}" data-t="${esc(t)}">${esc(t)}</span>`;
   const btn = (act, label, extra = '', attr = '') => `<button data-a="${act}" ${attr}>${cut(label)}${extra}</button>`;
   const time = s => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h} sa ${m} dk` : `${m} dk`; }, num = n => Math.round(n).toLocaleString('tr-TR');
@@ -34,8 +34,8 @@ const UI = (() => {
   const slots = () => [0, 1, 2].map(i => Save.get(i));
   u.title = () => {
     G.state = 'title'; $('hud').classList.remove('on'); const S = slots(), last = S.map((s, i) => [s, i]).filter(q => q[0]).sort((a, b) => (b[0].at || 0) - (a[0].at || 0))[0];
-    u.show('title', `<canvas id="logo" role="img" aria-label="Selenotomy"></canvas><div class="menu">${last ? btn('cont', 'Devam et') : ''}${btn('new', 'Yeni yolculuk')}${last ? btn('slots', 'Kayıtlar') : ''}${btn('set', 'Ayarlar')}${btn('keys', 'Kontroller')}</div><div class="foot">Klavye ve fare ya da gamepad ile oynanır. Ses açıkken daha iyi.</div>`, {
-      cont: () => u.play(S[last[1]]), new: () => { const e = S.findIndex(s => !s); e < 0 ? u.slots(true) : u.create(e); }, slots: () => u.slots(), set: () => u.settings(u.title), keys: () => u.keys(u.title) });
+    u.show('title', `<canvas id="logo" role="img" aria-label="Selenotomy"></canvas><div class="menu">${last ? btn('cont', 'Devam et') : ''}${btn('new', 'Yeni yolculuk')}${last ? btn('slots', 'Kayıtlar') : ''}${btn('set', 'Ayarlar')}${btn('keys', 'Kontroller')}${EXE ? btn('cik', 'Oyundan çık') : ''}</div><div class="foot">Klavye ve fare ya da gamepad ile oynanır. Ses açıkken daha iyi.</div>`, {
+      cont: () => u.play(S[last[1]]), new: () => { const e = S.findIndex(s => !s); e < 0 ? u.slots(true) : u.create(e); }, slots: () => u.slots(), set: () => u.settings(u.title), keys: () => u.keys(u.title), cik: () => EXE.cik() });
   };
   const slotRow = (s, i) => s ? `<button data-a="go:${i}">${cut(s.name)}<i>${CLASSES.find(c => c.id === s.cls).name}, seviye ${s.lv}${s.ng ? ', YO+' + s.ng : ''}, ${time(s.time)}, ${s.deaths} ölüm</i></button>` : `<button data-a="mk:${i}">${cut('Boş')}<i>yeni yolculuk</i></button>`;
   u.slots = full => {
@@ -97,7 +97,7 @@ const UI = (() => {
   u.status = back => { const S = G.S; u.show('status', `<div class="shade"></div><div class="panel"><h2>${esc(S.name)}</h2><div class="row"><div class="grow"><table>${Object.keys(STATS).map(k => `<tr><td>${STATS[k][0]}</td><td>${S.s[k]}</td></tr>`).join('')}</table></div><div class="grow"><table>${derived(S).map(r => `<tr><td class="dim">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}<tr><td class="dim">Ruh</td><td class="sl">${num(S.souls)}</td></tr><tr><td class="dim">Sonraki seviye</td><td>${num(G.cost(S.lv))}</td></tr></table></div></div><p class="desc">${CLASSES.find(c => c.id === S.cls).name}, seviye ${S.lv}${S.ng ? ', Yeni Oyun+' + S.ng : ''}. ${num(S.kills)} öldürme, ${S.deaths} ölüm.</p><div class="acts">${btn('bk', 'Geri')}</div></div>`, { bk: back }, back); };
 
   // ── ayarlar ──
-  const pct = v => Math.round(v * 100) + '%', OPT = { ana: ['Genel ses', pct], ses: ['Efektler', pct], muzik: ['Müzik', pct], size: ['Harf boyu', v => ['küçük', 'orta', 'büyük', 'dev'][v]], bright: ['Parlaklık', pct], mono: ['Renk', v => v ? 'tek renk' : 'renkli'], blood: ['Kan', v => v ? 'bol' : 'az'], shake: ['Ekran sarsıntısı', v => v ? 'açık' : 'kapalı'], full: ['Tam ekran', () => document.fullscreenElement ? 'açık' : 'kapalı'] };
+  const EXE = window.Masaustu, pct = v => Math.round(v * 100) + '%', OPT = { ana: ['Genel ses', pct], ses: ['Efektler', pct], muzik: ['Müzik', pct], size: ['Harf boyu', v => ['küçük', 'orta', 'büyük', 'dev'][v]], kare: ['Kare sınırı', v => ['60', '120', 'sınırsız'][v]], bright: ['Parlaklık', pct], mono: ['Renk', v => v ? 'tek renk' : 'renkli'], blood: ['Kan', v => v ? 'bol' : 'az'], shake: ['Ekran sarsıntısı', v => v ? 'açık' : 'kapalı'], full: ['Tam ekran', () => (EXE ? EXE.tamEkran() : document.fullscreenElement) ? 'açık' : 'kapalı'] };
   // sürgüler: tutup sürükle, ya da sağ/sol
   const SL = { ana: [0, 1], ses: [0, 1], muzik: [0, 1], bright: [.7, 1.5] }, slPos = (k, v) => (v - SL[k][0]) / (SL[k][1] - SL[k][0]) * 100; let slT = 0;
   const slide = (b, v, key) => {
@@ -110,8 +110,8 @@ const UI = (() => {
   u.settings = (back, f = 0) => {
     const o = u.opt; u.show('settings', `<div class="shade"></div><div class="panel s"><h2>Ayarlar</h2><div class="set">${Object.keys(OPT).map(k => `<span>${OPT[k][0]}</span>${SL[k] ? `<button class="sld" data-s="${k}" role="slider" aria-label="${OPT[k][0]}" aria-valuemin="${SL[k][0] * 100}" aria-valuemax="${SL[k][1] * 100}" aria-valuenow="${Math.round(o[k] * 100)}"><span class="tr"><span class="fl" style="width:${slPos(k, o[k])}%"></span><u style="left:${slPos(k, o[k])}%"></u></span><em>${pct(o[k])}</em></button>` : `<button data-a="o:${k}" aria-label="${OPT[k][0]}">${OPT[k][1](o[k])}</button>`}`).join('')}</div><p class="desc">Yüzdeleri tutup sürükle ya da sağ, sol tuşlarıyla kaydır. Diğerleri tıklayınca değişir. Zorluk ayarı arıyorsan: yok.</p><div class="acts">${btn('bk', 'Geri')}</div></div>`, {
       o: (k, b) => {
-        const i = btns().indexOf(b); if (k === 'full') { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => G.msg('Tarayıcı tam ekrana izin vermedi.')); setTimeout(() => u.screen === 'settings' && u.settings(back, i), 350); return; }
-        if (k === 'size') o.size = (o.size + 1) % 4; else o[k] = !o[k]; u.apply(); u.settings(back, i);
+        const i = btns().indexOf(b); if (k === 'full') { if (EXE) EXE.tamEkran(1); else if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => G.msg('Tarayıcı tam ekrana izin vermedi.')); setTimeout(() => u.screen === 'settings' && u.settings(back, i), 350); return; }
+        if (k === 'size') o.size = (o.size + 1) % 4; else if (k === 'kare') o.kare = (o.kare + 1) % 3; else o[k] = !o[k]; u.apply(); u.settings(back, i);
       }, bk: () => back() }, () => back(), f);
   };
   const KEYS = [['Yürü', 'W A S D', 'sol çubuk'], ['Nişan al', 'fare', 'sağ çubuk'], ['Hızlı saldırı', 'sol tık', 'RB'], ['Ağır saldırı', 'sağ tık', 'RT'], ['Yuvarlan', 'boşluk', 'B'], ['Koş', 'Shift', 'B basılı'], ['Savuştur, basılı tut: siper', 'Q', 'LB'], ['Kor şişesi', 'R', 'X'], ['Eşya kullan', 'F', 'Y'], ['Eşya değiştir', 'G', 'yön aşağı'], ['Silah değiştir', 'X', 'yön sağ'], ['Etkileşim', 'E', 'A'], ['Kilitlen', 'Tab, orta tık', 'R3'], ['Hedef değiştir', 'tekerlek (kilitliyken)', 'yön sol'], ['Yakınlaştır', 'tekerlek', ''], ['Çanta', 'I', 'Select'], ['Duraklat', 'Esc, P', 'Start']];
@@ -157,7 +157,7 @@ const UI = (() => {
   u.ending = () => {
     const e = END[G.endHow], S = G.S; let i = 0; $('hud').classList.remove('on'); const next = () => {
       if (i < e[1].length) { u.show('end', `<div class="in"><p class="fade">${esc(e[1][i])}</p></div><div class="foot">${btn('n', 'Devam')}</div>`, { n: next }, next); i++; return; }
-      u.show('end', `<div class="in"><h2 class="fade">${cut(e[0], 1)}</h2><p class="fade" style="animation-delay:.5s">${esc(S.name)}, ${CLASSES.find(c => c.id === S.cls).name}, seviye ${S.lv}</p><table class="fade" style="animation-delay:.9s;max-width:420px;margin:18px auto;text-align:left"><tr><td>Süre</td><td>${time(S.time)}</td></tr><tr><td>Kesilen can</td><td>${num(S.kills)}</td></tr><tr><td>Kesilen her şey</td><td>${num(S.cuts)}</td></tr><tr><td>Kesildiğin</td><td>${num(S.deaths)} kez</td></tr></table><p class="fade" style="font-size:14px;animation-delay:1.3s">Fikir ve yön senden. Kod, harita, ses ve kötü espriler Claude'dan.</p><div class="acts fade" style="justify-content:center;animation-delay:1.6s">${btn('ng', 'Yeni Oyun+')}${btn('mn', 'Ana menü')}</div></div>`, { ng: () => u.trans(() => { G.S.won = null; G.ngPlus(); u.enter(); }), mn: () => u.trans(toTitle) });
+      u.show('end', `<div class="in"><h2 class="fade">${cut(e[0], 1)}</h2><p class="fade" style="animation-delay:.5s">${esc(S.name)}, ${CLASSES.find(c => c.id === S.cls).name}, seviye ${S.lv}</p><table class="fade" style="animation-delay:.9s;max-width:420px;margin:18px auto;text-align:left"><tr><td>Süre</td><td>${time(S.time)}</td></tr><tr><td>Kesilen can</td><td>${num(S.kills)}</td></tr><tr><td>Kesilen her şey</td><td>${num(S.cuts)}</td></tr><tr><td>Kesildiğin</td><td>${num(S.deaths)} kez</td></tr></table><div class="acts fade" style="justify-content:center;animation-delay:1.6s">${btn('ng', 'Yeni Oyun+')}${btn('mn', 'Ana menü')}</div></div>`, { ng: () => u.trans(() => { G.S.won = null; G.ngPlus(); u.enter(); }), mn: () => u.trans(toTitle) });
     }; next();
   };
 

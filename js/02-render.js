@@ -90,7 +90,7 @@ void main(){
   }
   vec4 sp=uSM*vec4(W+N*.06,1.); vec3 sc=sp.xyz/sp.w*.5+.5; float sh=1.; if(sc.x>0.&&sc.x<1.&&sc.y>0.&&sc.y<1.){ sc.z-=.0012; sh=texture(uSh,sc); }
   float nl=max(dot(N,uMoon),0.); float ma=uAmb*(.6+.4*N.y)+uMoonI*nl*sh, li=ma; vec3 lc=vec3(.80,.92,1.18)*ma;
-  for(int i=0;i<uLn;i++){ vec3 d=uL[i].xyz-W; float D=length(d),a=max(0.,1.-D/uL[i].w); a*=a; float q=(.35+.65*max(dot(N,d/max(D,.01)),0.))*a*uLc[i].x; li+=q; lc+=q*uLc[i].yzw; }
+  for(int i=0;i<uLn;i++){ vec3 d=uL[i].xyz-W; float D=dot(d,d); if(D>=uL[i].w*uL[i].w) continue; D=sqrt(D); float a=1.-D/uL[i].w; a*=a; float q=(.35+.65*max(dot(N,d/max(D,.01)),0.))*a*uLc[i].x; li+=q; lc+=q*uLc[i].yzw; }
   float fd=length(W.xz-uPl.xz); float far=1.-smoothstep(uFar*.45,uFar,fd)*.85; float dp=smoothstep(-9.,-1.,W.y-uPl.y);
   if(vI>.1) li=li*.62+.1+.8*pow(max(0.,dot(N,normalize(vec3(-.15,.7,.7)))),2.); else if(m==1||m==11||m==6||m==4) li*=top?.9:1.2; else if(m==9) li*=.8; else if(m==16) li*=.85;
   float l=(al*pat*li+spec*(li*.55+.05)*al); l=1.-exp(-l*1.75); if(red>.01) l=max(l,red*.55*(.4+li)); l=max(l,em)*mix(1.,far*dp,1.-min(em,.6));
@@ -325,7 +325,7 @@ precision highp float; flat in vec4 vP; flat in float vI; in vec3 vW; void main(
     if (cam.persp) {
       const e = cam.persp.eye; cam.far = cam.far || 160; vp = mat4.mul(mat4.persp(cam.persp.fov, W / Hh, .5, cam.far), mat4.view(e, B.rt, B.up, B.bk)); lin = [1, .5, cam.far, 1];
     } else {
-      const uy = cam.viewH / (cv.height / r.ch), ux = uy / r.ch * r.cw, vw = ux * r.cols, vh = uy * r.rows; cam.viewR = Math.max(vw, vh / Math.sin(cam.pitch)) * .62;
+      const uy = cam.viewH / (cv.height / r.ch), ux = uy / r.ch * r.cw, vw = ux * r.cols, vh = uy * r.rows; cam.viewR = Math.max(vw, vh / Math.sin(cam.pitch)) * .62; r.gor = [vw / 2, vh / 2];
       let cx = vdot(cam.tgt, B.rt), cy = vdot(cam.tgt, B.up); const sx = Math.floor(cx / ux) * ux, sy = Math.floor(cy / uy) * uy; r.off = [r.cw + (cx - sx) / ux * r.cw, r.ch + (cy - sy) / uy * r.ch].map(Math.round);
       const depth = vdot(cam.tgt, B.bk); const e = vadd(vadd(vmul(B.rt, sx), vmul(B.up, sy)), vmul(B.bk, depth + 60)); vp = mat4.mul(mat4.ortho(vw, vh, 1, 130), mat4.view(e, B.rt, B.up, B.bk)); lin = [0, 1, 130, 129]; r.pan = [sx / ux * SX, sy / uy * SY]; r.base = [Math.round(sx / ux), Math.round(sy / uy)];
     }
@@ -337,7 +337,7 @@ precision highp float; flat in vec4 vP; flat in float vI; in vec3 vW; void main(
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo.sh); gl.viewport(0, 0, 1536, 1536); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(P.shadow.p); gl.uniformMatrix4fv(P.shadow.u.uVP, false, sm); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 3); drawWorld(P.shadow, cam, true); gl.disable(gl.POLYGON_OFFSET_FILL);
     // sahne (önce sudaki yansıma, sonra asıl görüntü)
-    const c0 = cam.tgt, L = r.lights.filter(l => l[4] > 0 && Math.abs(l[0] - c0[0]) < 40 && Math.abs(l[2] - c0[2]) < 40).sort((a, b) => hyp(a[0] - c0[0], a[2] - c0[2]) - hyp(b[0] - c0[0], b[2] - c0[2])).slice(0, 20), LA = new Float32Array(80), LC = new Float32Array(80);
+    const c0 = cam.tgt, wy = fx.waterH ?? null, gor = l => { if (cam.persp) return true; const R0 = l[3] + 1, dx = l[0] - c0[0], dz = l[2] - c0[2], a = Math.abs(dx * B.rt[0] + dz * B.rt[2]), b = y => Math.abs(dx * B.up[0] + (y - c0[1]) * B.up[1] + dz * B.up[2]); return a < r.gor[0] + R0 && (b(l[1]) < r.gor[1] + R0 || wy !== null && b(2 * wy - l[1]) < r.gor[1] + R0); }, L = r.lights.filter(l => l[4] > 0 && (r.hep || gor(l)) && Math.abs(l[0] - c0[0]) < 40 && Math.abs(l[2] - c0[2]) < 40).sort((a, b) => hyp(a[0] - c0[0], a[2] - c0[2]) - hyp(b[0] - c0[0], b[2] - c0[2])).slice(0, 20), LA = new Float32Array(80), LC = new Float32Array(80);
     L.forEach((l, i) => { LA.set([l[0], l[1], l[2], l[3]], i * 4); const h = l[5] || 0xffb45e; LC.set([l[4], (h >> 16) / 150, (h >> 8 & 255) / 150, (h & 255) / 150], i * 4); });
     const dl = fx.dl || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], pu = new Float32Array(40), rp = new Float32Array(56); (fx.push || []).slice(0, 10).forEach((p, i) => pu.set(p, i * 4)); (fx.rip || []).slice(-14).forEach((p, i) => rp.set(p, i * 4)); const pl = fx.center || cam.tgt, mir = !cam.persp && fx.waterH !== undefined && fx.waterH !== null;
     const pass = (f, w, h, mr) => {
