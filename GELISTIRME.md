@@ -29,7 +29,7 @@ Pencerede açmak için: `npm start -- --pencere`. Oyunda F11 tam ekranı açıp 
 - `js/10c-dokun.js`: telefon ve tablet için dokunmatik kontroller (yalnız yatay)
 - `masaustu/`: oyun penceresi, kayıt dosyası, simge ve exe oluşturma
 - `indir/`: oyunun hazır Windows sürümü (Git LFS ile tutulur)
-- `mobil/`: Android uygulaması (Capacitor). Oyunun kendisi burada değil, paketlerken kopyalanır
+- `mobil/`: Android ve iPhone uygulaması (Capacitor). Oyunun kendisi burada değil, paketlerken kopyalanır
 - `test/`: testler ve geliştirme araçları
 
 ## Android paketi
@@ -43,6 +43,16 @@ npm run apk
 ```
 
 Çıkan dosya: `indir/SELENOTOMY-android.apk`. Bu bir deneme paketidir; mağaza için imzalı paket (AAB) ayrıca üretilir.
+
+## iPhone paketi
+
+Mac gerekir, o yüzden paketi GitHub'ın Mac'i üretir (`.github/workflows/iphone.yml`). Her çalıştırma hesabın aylık ücretsiz hakkından birkaç dakika yer.
+
+```
+git push origin main:iphone
+```
+
+Sonuç `iphone-paket` dalına düşer: `SELENOTOMY-iphone.ipa` (imzasız), sanal iPhone 13'ün ekran görüntüleri ve kayıtlar. İmza, telefona kurulurken atılır. Simge ve açılış resmi `npx electron mobil/simge.js` ile üretilir.
 
 ## Testler
 

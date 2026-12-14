@@ -1,0 +1,49 @@
+# iPhone paketi. Yalnız `iphone` dalına gönderince ya da elle çalışır: git push origin main:iphone
+# Sonuç `iphone-paket` dalına düşer: SELENOTOMY-iphone.ipa, sanal telefonun ekran görüntüleri ve kayıtları
+name: iphone
+on:
+  workflow_dispatch:
+  push:
+    branches: [iphone]
+permissions:
+  contents: write
+concurrency:
+  group: iphone
+  cancel-in-progress: true
+jobs:
+  paket:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Paketi üret
+        working-directory: mobil
+        run: |
+          set -o pipefail; mkdir -p ../cikti; npm ci --no-fund --no-audit
+          node kopyala.js && npx cap sync ios
+          cd ios/App; xcodebuild -version | tee ../../../cikti/xcode.txt
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath d CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= build > ../../../cikti/paket.log 2>&1 || { tail -60 ../../../cikti/paket.log; exit 1; }
+          rm -rf Payload && mkdir Payload && cp -R d/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry ../../../cikti/SELENOTOMY-iphone.ipa Payload
+      - name: Sanal iPhone 13'te dene
+        working-directory: mobil
+        run: |
+          DENEME=1 node kopyala.js && npx cap copy ios; cd ios/App; C=$GITHUB_WORKSPACE/cikti
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath s ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build > $C/sanal.log 2>&1 || { tail -60 $C/sanal.log; exit 1; }
+          R=$(xcrun simctl list runtimes ios -j | python3 -c "import json,sys;print([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r['isAvailable']][-1])"); echo "$R" | tee -a $C/xcode.txt
+          T=$(xcrun simctl create sinama com.apple.CoreSimulator.SimDeviceType.iPhone-13 "$R"); xcrun simctl boot $T; xcrun simctl bootstatus $T
+          xcrun simctl install $T s/Build/Products/Debug-iphonesimulator/App.app
+          (xcrun simctl launch --console-pty $T com.selenotomy.game -AppleLanguages '(tr)' -AppleLocale tr_TR > $C/oyun.log 2>&1 &)
+          for a in baslik yarat oyun dusman canta son; do
+            for i in $(seq 120); do grep -q "DENEME $a " $C/oyun.log && break; sleep 1; done
+            xcrun simctl io $T screenshot $C/$a.png || true
+          done
+          grep -a "DENEME\|rror" $C/oyun.log | head -40; grep -q "DENEME son" $C/oyun.log
+      - name: Sonucu yükle
+        if: always()
+        run: |
+          cd cikti && git init -q -b iphone-paket && git add -A && git -c user.name=paket -c user.email=paket@users.noreply.github.com commit -q -m "iPhone paketi"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" iphone-paket

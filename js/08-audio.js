@@ -3,7 +3,7 @@
 const Snd = (() => {
   const s = { vol: { ana: .8, ses: .9, muzik: .6 }, on: false }; let ac, master, fxBus, muBus, rev, nbuf, last = {}, voices = 0;
   s.start = () => {
-    if (ac) { if (ac.state === 'suspended') ac.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    if (ac) { if (ac.state !== 'running') ac.resume().catch(() => { }); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     try { ac = new C(); } catch (e) { return; }
     master = ac.createGain(); const cp = ac.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; master.connect(cp); cp.connect(ac.destination); fxBus = ac.createGain(); muBus = ac.createGain(); fxBus.connect(master); muBus.connect(master);
     nbuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -11,7 +11,7 @@ const Snd = (() => {
     rev = ac.createConvolver(); rev.buffer = ir; const rg = ac.createGain(); rg.gain.value = .9; rev.connect(rg); rg.connect(master); s.on = true; s.setVol(); ambient(); setInterval(tick, 60);
   };
   s.setVol = () => { if (!ac) return; const t = ac.currentTime; master.gain.setTargetAtTime(s.vol.ana, t, .05); fxBus.gain.setTargetAtTime(s.vol.ses, t, .05); muBus.gain.setTargetAtTime(s.vol.muzik, t, .05); };
-  s.pause = p => { if (ac) p ? ac.suspend() : ac.resume(); };
+  s.pause = p => { if (ac) (p ? ac.suspend() : ac.resume()).catch(() => { }); }; // iPhone'da arama gelince ses 'interrupted' olur, dokununca yeniden açılır
 
   // temel sesler
   function out(v, pan, wet, bus) { const g = ac.createGain(); g.gain.value = v; let e = g; if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = clamp(pan, -.8, .8); g.connect(p); e = p; } e.connect(bus || fxBus); if (wet) { const w = ac.createGain(); w.gain.value = wet; e.connect(w); w.connect(rev); } return g; }
