@@ -46,7 +46,9 @@ npm run apk
 
 ## iPhone paketi
 
-Mac gerekir, o yüzden paketi GitHub'ın Mac'i üretir (`.github/workflows/iphone.yml`). Her çalıştırma hesabın aylık ücretsiz hakkından birkaç dakika yer.
+Mac'te Xcode ile açılan hazır proje: `cd mobil && npm install && npm run iphone`. Çıkan dosya `indir/SELENOTOMY-iphone-proje.zip`, Mac'te başka hiçbir kurulum istemez. İçindeki kimlik `com.selenotomy.deneme`; App Store paketi `com.selenotomy.game` olacak.
+
+Aynı zip'i GitHub'ın Mac'i de derleyip sanal telefonda dener (`.github/workflows/iphone.yml`). Her çalıştırma hesabın aylık ücretsiz hakkından birkaç dakika yer.
 
 ```
 git push origin main:iphone

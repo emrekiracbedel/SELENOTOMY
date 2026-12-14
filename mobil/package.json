@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "kopya": "node kopyala.js",
-    "apk": "node paketle.js"
+    "apk": "node paketle.js",
+    "iphone": "node macproje.js"
   },
   "dependencies": {
     "@capacitor/android": "9.2.0",
