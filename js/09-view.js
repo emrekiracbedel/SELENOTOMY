@@ -1,7 +1,7 @@
 'use strict';
 // ───────────── sahneyi kurup çizen katman: kamera, efektler, ölüm ve son sahneleri ─────────────
 const View = (() => {
-  const v = { cam: { tgt: [120.5, 1, 200], yaw: Math.PI / 4, pitch: .74, viewH: 12 }, zoom: 1, drop: 0, shakeK: 1, mono: false, bright: 1, t: 0, cls: 0 };
+  const v = { cam: { tgt: [120.5, 1, 200], yaw: Math.PI / 4, pitch: .74, viewH: 12 }, zoom: 1, yakin: 1, drop: 0, shakeK: 1, mono: false, bright: 1, t: 0, cls: 0 };
   const C = { amber: 0xffb04a, red: 0xe0243a, ice: 0xdfe8ff, lilac: 0xc4b2ff, soul: 0x9fe8d0, fog: 0x9fb4ff };
   const sm = (a, b, x) => { x = sat((x - a) / (b - a)); return x * x * (3 - 2 * x); };
   const I = (mesh, x, y, z, sx, sy, sz, o = {}) => R.inst(mesh, M.trs(x, y, z, o.a || 0, o.b || 0, o.c || 0, sx, sy, sz), o.l ?? .8, o.m ?? 9, o.r || 0, o.e || 0, o.id || 0, o.t);
@@ -91,7 +91,9 @@ const View = (() => {
   function follow(dt) {
     const p = G.pl, b = G.boss, H0 = b ? (b.scale > 2 ? 17 : 15) : G.zone === 7 ? 10.5 : 12.5; let x = p.x, z = p.z, y = p.y + .8; const L = G.lock || b; if (L && G.state === 'play') { const d = dist(p, L), k = Math.min(.5, 4.2 / (d + .1)) * .86; x = lerp(p.x, L.x, k); z = lerp(p.z, L.z, k); } else if (G.state === 'play' && G.I && G.I.aim !== null && G.I.aimD) { const d = Math.min(1.6, G.I.aimD * .14); x += Math.sin(G.I.aim) * d; z += Math.cos(G.I.aim) * d; }
     if (G.state === 'dead') { const q = Debris.list.filter(d => d.id === .3).pop(); if (q && !G.fell) { x = lerp(x, q.pos[0], .5); z = lerp(z, q.pos[2], .5); } } const k = 1 - Math.exp(-dt * (G.state === 'dead' ? 2.5 : 7)), T = v.cam.tgt; if (hyp(T[0] - x, T[2] - z) > 22) v.cam.tgt = [x, y, z]; else { T[0] = lerp(T[0], x, k); T[1] = lerp(T[1], y, k * .7); T[2] = lerp(T[2], z, k); }
-    const want = G.state === 'dead' ? 6.4 : H0 * (Dokun.on ? .9 : 1) * v.zoom * (p.sit && !(p.act && p.act.type === 'rest') ? (1 - .26 * smooth(p.sit)) * (1 + Mola.uzak()) : 1); v.cam.viewH = lerp(v.cam.viewH, want, 1 - Math.exp(-dt * 2)); if (Math.abs(v.cam.viewH - want) < .02) v.cam.viewH = want;
+    // tekerlek hemen karşılık bulur; ölüm, oturma, boss gibi geçişler ağır kalır
+    const eski = v.yakin; v.yakin = Math.abs(v.zoom - eski) < .001 ? v.zoom : lerp(eski, v.zoom, 1 - Math.exp(-dt * 11)); v.cam.viewH *= v.yakin / eski;
+    const want = G.state === 'dead' ? 6.4 : H0 * (Dokun.on ? .9 : 1) * v.yakin * (p.sit && !(p.act && p.act.type === 'rest') ? (1 - .26 * smooth(p.sit)) * (1 + Mola.uzak()) : 1); v.cam.viewH = lerp(v.cam.viewH, want, 1 - Math.exp(-dt * 2)); if (Math.abs(v.cam.viewH - want) < .02) v.cam.viewH = want;
   }
 
   // çimeni kim, nerede yatırıyor: [x, z, yarıçap, dışa yürüyen titreşimin yarıçapı]

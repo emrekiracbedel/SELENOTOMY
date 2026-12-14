@@ -2,6 +2,8 @@
 
 Windows ve Android için izometrik, ASCII görünümlü souls-like oyun. Steam'de çıkması planlanıyor.
 
+Oyun Türkçe ve İngilizce oynanır. Dil, Ayarlar ekranından değişir.
+
 ## Windows: indir ve oyna
 
 1. [SELENOTOMY-windows.zip](https://github.com/emrekiracbedel/SELENOTOMY/raw/main/indir/SELENOTOMY-windows.zip) dosyasını indir (yaklaşık 160 MB).
@@ -22,6 +24,7 @@ Windows 10 ya da 11 (64 bit) gerekir. Exe yanındaki dosyalar olmadan çalışma
 | Kor şişesi | R | X |
 | Etkileşim | E | A |
 | Çanta | I | Select |
+| Yakınlaş, uzaklaş | fare tekerleği | |
 | Tam ekran | F11 | |
 
 ## Android: deneme sürümü

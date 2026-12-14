@@ -326,8 +326,10 @@ precision highp float; flat in vec4 vP; flat in float vI; in vec3 vW; void main(
       const e = cam.persp.eye; cam.far = cam.far || 160; vp = mat4.mul(mat4.persp(cam.persp.fov, W / Hh, .5, cam.far), mat4.view(e, B.rt, B.up, B.bk)); lin = [1, .5, cam.far, 1];
     } else {
       const uy = cam.viewH / (cv.height / r.ch), ux = uy / r.ch * r.cw, vw = ux * r.cols, vh = uy * r.rows; cam.viewR = Math.max(vw, vh / Math.sin(cam.pitch)) * .62; r.gor = [vw / 2, vh / 2];
-      let cx = vdot(cam.tgt, B.rt), cy = vdot(cam.tgt, B.up); const sx = Math.floor(cx / ux) * ux, sy = Math.floor(cy / uy) * uy; r.off = [r.cw + (cx - sx) / ux * r.cw, r.ch + (cy - sy) / uy * r.ch].map(Math.round);
-      const depth = vdot(cam.tgt, B.bk); const e = vadd(vadd(vmul(B.rt, sx), vmul(B.up, sy)), vmul(B.bk, depth + 60)); vp = mat4.mul(mat4.ortho(vw, vh, 1, 130), mat4.view(e, B.rt, B.up, B.bk)); lin = [0, 1, 130, 129]; r.pan = [sx / ux * SX, sy / uy * SY]; r.base = [Math.round(sx / ux), Math.round(sy / uy)];
+      // ızgaradaki yer adım adım toplanır: yürürken dünyaya yapışık kalır, yakınlaşırken ekranın ortasına göre durur. Doğrudan cx / ux alınırsa zoom'da harfler dünyanın köşesine doğru kayar
+      const cx = vdot(cam.tgt, B.rt), cy = vdot(cam.tgt, B.up), q = cam.izgara || (cam.izgara = { x: cx / ux, y: cy / uy, cx, cy }); q.x += (cx - q.cx) / ux; q.y += (cy - q.cy) / uy; q.cx = cx; q.cy = cy;
+      const bx = Math.floor(q.x), by = Math.floor(q.y), sx = cx - (q.x - bx) * ux, sy = cy - (q.y - by) * uy; r.off = [r.cw + (q.x - bx) * r.cw, r.ch + (q.y - by) * r.ch].map(Math.round);
+      const depth = vdot(cam.tgt, B.bk); const e = vadd(vadd(vmul(B.rt, sx), vmul(B.up, sy)), vmul(B.bk, depth + 60)); vp = mat4.mul(mat4.ortho(vw, vh, 1, 130), mat4.view(e, B.rt, B.up, B.bk)); lin = [0, 1, 130, 129]; r.pan = [bx * SX, by * SY]; r.base = [bx, by];
     }
     r.vp = vp; r.basis = B;
     // gölge
