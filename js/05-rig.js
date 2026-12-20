@@ -2,7 +2,7 @@
 // ───────────── iskelet: poz hesaplama, silah modelleri, kesici kenar ─────────────
 const Rig = (() => {
   const g = {};
-  const REST = { one: [.35, .55, 0], two: [.7, .35, 0], spear: [.15, .25, -.1], bow: [0, 1.2, 0], none: [.3, -1.1, -.1], bell: [-.5, -.5, -.05], great: [-.7, -.55, 0], crescent: [-.6, -.5, 0] };
+  const REST = { one: [.35, .55, 0], two: [.7, .35, 0], spear: [.15, .25, -.1], bow: [0, 1.2, 0], none: [.3, -1.1, -.1], bell: [-.5, -.5, -.05], great: [-.7, -.55, 0], chain: [-.9, -.4, 0], crescent: [-.6, -.5, 0] };
   const restOf = e => REST[e.wpModel] || (e.two ? REST.two : REST.one);
 
   // adımın bedene göre yönü: lz ileri(+)/geri(-), lx yan. Bacaklar, gövde eğimi ve pelerin bunu izler
@@ -27,7 +27,7 @@ const Rig = (() => {
     const P = { th: rest[0], fi: rest[1], ex: rest[2], twist: 0, lean: .05 + (L.hunch ? .28 : 0), crouch: 0, spin: 0, roll: 0, rd: 0, hl: null, head: 0, sgn: 0, vert: false, bodyY: 0, side: 0, bite: 0, claw: 0, tail: 0, jaw: 0, ph: -1 };
     const br = Math.sin(e.clock * 2.1 + (e.seed || 0)); P.fi += br * .03; P.bodyY = br * .012;
     P.lean += clamp(e.spd || 0, 0, 7) * .035 * (e.lz ?? 1);
-    if (e.calm) { P.crouch = .42; P.lean = .45; P.head = .5; P.fi = -.9; }
+    if (e.calm && !(e.f && e.f.suda)) { P.crouch = .42; P.lean = .45; P.head = .5; P.fi = -.9; }
     if (!a) { if (e.block > 0) { P.hl = [.16, 1.12, .48]; P.lean += .06; P.crouch = .06; if (!L.shield) { P.th = 1.1; P.fi = .5; P.ex = -.12; } } return P; }
     if (a.type === 'atk') {
       const m = a.m;
@@ -36,9 +36,12 @@ const Rig = (() => {
         const w = m.w + (a.delay || 0), ph = t < w ? 0 : t < w + m.a ? 1 : 2, k = ph === 0 ? t / w : ph === 1 ? (t - w) / m.a : (t - w - m.a) / m.r; P.ph = ph; P.k = k;
         const up = ph === 0 ? easeOut(k * 1.4) : ph === 1 ? 1 - k : 0;
         if (m.k === 'shot') { P.hl = [.12, 1.3, .62]; P.bow = ph === 0 ? easeOut(k) : 0; P.twist = -.5; P.th = .05; P.fi = 0; P.ex = -.25 * P.bow; }
-        else if (m.k === 'orb' || m.k === 'fan' || m.k === 'threads' || m.k === 'stitch') { P.fi = lerp(rest[1], 1.35, up); P.ex = .15 * up; P.hl = vlerp([.4, .9, .2], [.5, 1.75, .35], up); P.lean -= .14 * up; P.glow = up; }
-        else if (m.k === 'nova' || m.k === 'toll') { P.fi = ph === 0 ? lerp(rest[1], 1.9, easeOut(k)) : ph === 1 ? lerp(1.9, -1.1, k) : lerp(-1.1, rest[1], smooth(k)); P.crouch = ph ? .3 * (1 - (ph === 2 ? k : 0)) : 0; P.glow = up; }
+        else if (m.k === 'orb' || m.k === 'fan' || m.k === 'threads' || m.k === 'stitch' || m.k === 'burc' || m.k === 'hayal' || m.k === 'gezegen') { P.fi = lerp(rest[1], 1.35, up); P.ex = .15 * up; P.hl = vlerp([.4, .9, .2], [.5, 1.75, .35], up); P.lean -= .14 * up; P.glow = up; }
+        else if (m.k === 'isin') { const u = ph === 2 ? 1 - smooth(k) : easeOut(ph ? 1 : k * 3); P.th = lerp(rest[0], .1, u); P.fi = lerp(rest[1], .42, u); P.ex = lerp(rest[2], ph === 1 ? -.12 : .02, u); P.hl = vlerp([.36, .82, .12], [.1, 1.42, .7], u); P.twist = -.25 * u; P.head = .06 * u; P.glow = ph === 0 ? k : 1 - (ph === 2 ? k : 0); }
+        else if (m.k === 'huzme') { const u = ph === 0 ? easeOut(k * 1.5) : ph === 1 ? 1 : 1 - smooth(k); P.th = lerp(rest[0], 0, u); P.fi = lerp(rest[1], ph === 0 ? lerp(1.4, .1, easeIn(k)) : .1, u); P.ex = .1 * u; P.lean += .18 * u; P.crouch = .14 * u; P.glow = u; }
+        else if (m.k === 'nova' || m.k === 'toll' || m.k === 'cek' || m.k === 'cagir') { P.fi = ph === 0 ? lerp(rest[1], 1.9, easeOut(k)) : ph === 1 ? lerp(1.9, -1.1, k) : lerp(-1.1, rest[1], smooth(k)); P.crouch = ph ? .3 * (1 - (ph === 2 ? k : 0)) : 0; P.glow = up; }
         else if (m.k === 'leap') { if (ph === 0) { P.crouch = .34 * easeOut(k); P.lean += .25 * k; P.fi = lerp(rest[1], 2.2, k); } else if (ph === 1) { P.fi = lerp(2.2, -.5, easeIn(k)); P.lean += .2; P.pitchB = lerp(-.5, .5, k); } else { P.fi = lerp(-.5, rest[1], smooth(k)); P.crouch = .34 * (1 - k); } }
+        else if (m.k === 'dal') { if (ph === 0) { P.crouch = .5 * easeOut(k); P.lean += .3 * k; P.fi = lerp(rest[1], -1, k); } else if (ph === 1) { const u = smooth(sat((k - .74) / .18)); P.fi = lerp(-.7, 2.1, u); P.crouch = .18 + .16 * u; } else { P.fi = lerp(-.9, rest[1], smooth(k)); P.crouch = .3 * (1 - k); P.lean += .25 * (1 - k); } }
         else if (m.k === 'bash') { P.hl = ph === 1 ? [.05, 1.1, .85] : [.15, 1.1, .4]; P.lean += ph === 1 ? .3 : 0; P.twist = ph === 1 ? -.4 : .3; }
         else if (m.k === 'iai') { P.th = ph === 0 ? lerp(rest[0], 2.4, easeOut(k * 2)) : -1.6; P.fi = -.2; P.crouch = ph === 0 ? .3 * easeOut(k * 2) : .15; P.lean += .3; P.twist = ph === 0 ? .7 : -.6; P.glow = ph === 0 ? k : 0; }
         else if (m.k === 'bite') { P.bite = ph === 0 ? -.8 * easeOut(k) : ph === 1 ? lerp(-.8, 1, easeOut(k * 1.6)) : 1 - smooth(k); P.jaw = ph === 0 ? k : ph === 1 ? 1 - easeIn(k) : 0; }
@@ -48,8 +51,10 @@ const Rig = (() => {
         else if (m.k === 'howl') { P.howl = up; P.jaw = up; }
       }
     } else if (a.type === 'roll') { P.rd = (a.dir ?? e.yaw) - e.yaw; P.roll = easeOut(t / a.T) * .25 + t / a.T * .75; P.crouch = .45 * Math.sin(Math.PI * sat(t / a.T)); }
+    else if (a.type === 'cik') { const k = 1 - easeOut(sat(t / a.T)); P.crouch = .4 * k; P.lean = .6 * k; P.head = .5 * k; P.fi = lerp(rest[1], -1.2, k); } // sudan kalkış
     else if (a.type === 'stag') { const k = 1 - t / a.T; P.lean -= .5 * k; P.twist = .5 * k * (a.side || 1); P.crouch = .12; P.fi = -.5; P.head = -.3 * k; }
     else if (a.type === 'broken') { P.crouch = .5; P.lean = .55; P.head = .6; P.fi = -1; P.hl = [.3, .5, .3]; }
+    else if (a.type === 'kur') { const k = Math.sin(Math.PI * sat(t / a.T * 1.6)); P.crouch = .3 * k; P.lean += .42 * k; P.head = .5 * k; P.fi = lerp(rest[1], -1.1, k); P.hl = vlerp([.36, .82, .12], [.22, 1.15 + .08 * Math.sin(t * 24), -.28], k); P.twist = .06 * Math.sin(t * 24) * k; }
     else if (a.type === 'heal') { const k = Math.sin(Math.PI * sat(t / a.T)); P.hl = vlerp([.42, .9, .2], [.06, 1.62, .26], sat(k * 1.6)); P.head = -.45 * k; P.lean -= .08; P.drink = k; }
     else if (a.type === 'item') { const k = t / a.T; P.hl = k < .5 ? vlerp([.4, 1, .1], [.35, 1.75, -.3], k * 2) : [.2, 1.3, .7]; P.twist = k < .5 ? .5 : -.4; }
     else if (a.type === 'parry') { P.hl = [lerp(.5, -.1, sat(t / .18)), 1.3, .5]; P.twist = lerp(.4, -.5, sat(t / .18)); if (!L.shield) { P.th = lerp(-1, 1.2, sat(t / .18)); P.fi = .6; } }
@@ -104,6 +109,14 @@ const Rig = (() => {
     else if (kind === 'scissor') { B(at(-.15), at(.15), .06, .06, .6, 4); B(off(at(.15), up, -.05), off(at(reach), up, .09), .09, .06, 1, 7, 0, lit); B(off(at(.15), up, .05), off(at(reach * .96), up, -.09), .09, .06, .95, 7, 0, lit); E(CYL, M.limb(off(at(.3), s, -.05), off(at(.3), s, .05), .14, .14, 'y'), .9, 7, 0, 0, 'wp'); }
     else if (kind === 'crescent') { B(at(-.35), at(.2), .07, .07, .5, 4); for (let i = 0; i < 6; i++) { const f = k => off(at(.2 + k * (reach - .2)), up, Math.sin(k * Math.PI) * -.2 + k * k * .42); B(f(i / 6), f((i + 1) / 6), .17 - Math.abs(i - 2.4) * .025, .07, 1, 7, 0, Math.max(lit, .25)); } }
     else if (kind === 'thin') { B(at(-.24), at(.1), .05, .05, .45, 4); E(CYL, M.limb(at(.1), at(.13), .18, .18, 'y'), .9, 7, 0, 0, 'wp'); const f = k => off(at(.13 + k * (reach - .13)), up, k * k * .2 - k * .07); for (let i = 0; i < 5; i++) B(f(i / 5), f((i + 1) / 5), .085 - i * .009, .05, 1, 7, 0, Math.max(lit, .2)); }
+    else if (kind === 'elcan') { B(at(-.12), at(.3), .06, .06, .5, 4); E(FRUS, M.limb(at(.72), at(.28), .34, .34, 'y'), .95, 7, 0, lit, 'wp'); E(CYL, M.limb(at(.68), at(.75), .38, .38, 'y'), 1, 7, 0, lit, 'wp'); }
+    else if (kind === 'chain') { // sapı, baklaları ve ucundaki çan; savrulmazken baklalar sarkar
+      B(at(-.4), at(.22), .08, .08, .5, 4); const sark = lit > .3 ? 0 : .2, n = 9, f = k => { const p = at(lerp(.22, reach * .84, k)); return [p[0], p[1] - sark * Math.sin(k * Math.PI), p[2]]; }; for (let i = 0; i < n; i++) B(f((i + .08) / n), f((i + .92) / n), i % 2 ? .05 : .09, i % 2 ? .09 : .05, .9, 7, 0, lit * .6);
+      E(FRUS, M.limb(at(reach * 1.02), at(reach * .82), .4, .4, 'y'), .95, 7, 0, lit, 'wp'); E(CYL, M.limb(at(reach * .99), at(reach * 1.05), .48, .48, 'y'), 1, 7, 0, lit, 'wp'); }
+    else if (kind === 'rasat') { // dürbün asası: ucunda iç içe iki halka ve bir yıldız
+      B(at(-.8), at(reach * .8), .065, .065, .6, 4); B(at(reach * .62), at(reach * .78), .1, .1, .95, 7, 0, lit); const c = at(reach * .94), hal = (a, b, r, w) => { for (let i = 0; i < 10; i++) { const f = q => vadd(c, vadd(vmul(a, Math.cos(q) * r), vmul(b, Math.sin(q) * r))); B(f(i / 10 * TAU), f((i + 1) / 10 * TAU), w, w, 1, 6, 0, lit * .7); } }; hal(d, up, .24, .05); hal(d, s, .19, .045); E(SPH, M.box(...c, .16, .16, .16), 1, 10, 0, .9, 'wp'); }
+    else if (kind === 'durbun') { const M2 = at(reach * .45); E(CYL, M.limb(at(-.28), M2, .15, .15, 'y'), .9, 7, 0, 0, 'wp'); E(CYL, M.limb(at(reach * .4), at(reach * .88), .2, .2, 'y'), 1, 7, 0, lit, 'wp'); E(CYL, M.limb(at(reach * .86), at(reach * .96), .27, .27, 'y'), 1, 7, 0, lit, 'wp'); E(SPH, M.box(...at(reach * .96), .2, .2, .2), 1, 10, lit > .3 ? .8 : 0, .5 + lit, 'wp'); }
+    else if (kind === 'ibre') { B(at(-.5), at(.3), .09, .09, .6, 4); E(CYL, M.limb(off(at(.34), s, -.05), off(at(.34), s, .05), .34, .34, 'y'), 1, 7, 0, lit, 'wp'); B(at(.4), at(reach * .7), .13, .07, 1, 7, 0, lit); const c = at(reach * .74); B(off(c, up, -.2), at(reach), .12, .07, 1, 7, 0, lit); B(off(c, up, .2), at(reach), .12, .07, 1, 7, 0, lit); B(off(c, up, -.2), off(c, up, .2), .1, .07, 1, 7, 0, lit); }
     else if (kind === 'bow') return;
   }
 
@@ -134,6 +147,8 @@ const Rig = (() => {
     const mid = up(.3); E(BOX, M.trs(mid[0], mid[1], mid[2], tw, ln, 0, .42 * b, .5, (L.belly ? .5 : .26) * b), .82, mt, 0, 0, 'body');
     if (L.belly) E(SPH, M.box(mid[0], mid[1] - .1, mid[2] + .12, .62 * b, .66, .62 * b), .85, cloth, e.swell ? .7 : .12, e.swell ? .5 : 0, 'body');
     const sh = up(.52); E(BOX, M.trs(sh[0], sh[1], sh[2], tw, ln, 0, .58 * b, .16, .27 * b), .9, mt, 0, 0, 'body');
+    if (L.kambur) { const q = bodyR([.06 * b, .04, -.2 * b], .5); E(SPH, M.box(q[0], q[1], q[2], .52 * b, .44, .46 * b), .7, cloth, 0, 0, 'body'); for (const s of [-1, 1]) { const o = [s * .24 * b, hip - .06, .16 * b]; E(FRUS, M.box(o[0], o[1], o[2], .15, .16, .15), .95, 7, 0, 0, 'body'); } }
+    if (L.kurma) { const q = bodyR([0, -.02, -.2 * b], .4), k = e.act && e.act.type === 'kur' ? e.act.t * 9 : -(e.kur || 0) * .8 - (e.clock || 0) * .25, d = bodyR([0, -.02, -.5 * b], .4); E(BOX, M.limb(q, d, .07, .07), .9, 7, 0, 0, 'body'); for (const s of [-1, 1]) { const c = Math.cos(k) * .2 * s, v = Math.sin(k) * .2 * s; E(BOX, M.limb(d, [d[0] + c, d[1] + v, d[2] - .02], .12, .06), 1, 7, 0, 0, 'body'); E(SPH, M.box(d[0] + c * 1.35, d[1] + v * 1.35, d[2] - .02, .17, .17, .08), 1, 7, 0, 0, 'body'); } const g = bodyR([0, 0, .16 * b], .36); E(CYL, M.mul(M.trs(g[0], g[1], g[2], tw, 0, 0, 1, 1, 1), M.trs(0, 0, 0, 0, Math.PI / 2, 0, .3, .08, .3)), 1, 10, 0, e.act && e.act.type === 'kur' ? .15 : .7, 'body'); }
     if (L.belt) E(BOX, M.trs(0, hip + .1, .02, tw * .3, 0, 0, .46 * b, .08, .32 * b), .3, 4, 0, 0, 'body');
     if (L.scarf) E(BOX, M.trs(sh[0], sh[1] + .12, sh[2], tw, ln, 0, .3, .12, .3), .5, cloth, .85, 0, 'body');
     if (L.cape) { const c = up(.5), k = Math.min(1, (e.spd || 0) / 5), fl2 = Math.sin(e.clock * 7) * .05 * k, w = .5 * b, p0 = [c[0], c[1], c[2] - .16], bk = Math.max(lz, -.2), p1 = [fl2 - lx * k * .22, c[1] - .55 + k * .12, c[2] - .25 - k * .3 * bk], p2 = [fl2 * 2 - lx * k * .55, Math.max(.1, c[1] - 1.05 + k * .3), c[2] - .3 - k * .72 * bk]; E(BOX, M.limb(p0, p1, w, .04), .5, cloth, L.cape === 2 ? .55 : 0, 0, 'body'); E(BOX, M.limb(p1, p2, w * 1.12, .04), .42, cloth, L.cape === 2 ? .55 : 0, 0, 'body'); }
@@ -150,6 +165,12 @@ const Rig = (() => {
       case 'skull': H(SPH, 0, .05, 0, .27, .3, .3, .95, 6); H(BOX, 0, -.09, .07, .16, .1, .14, .85, 6); for (const s of [-1, 1]) H(BOX, s * .065, .05, .13, .07, .07, .05, .02, 0); eyes(.05, .155, .065); break;
       case 'bare': H(SPH, 0, .05, 0, .27, .33, .29, .95, 8); for (const s of [-1, 1]) H(BOX, s * .06, .06, .135, .045, .04, .03, .02, 0); eyes(.06, .15, .06); break;
       case 'twin': for (const s of [-1, 1]) { H(SPH, s * .2, .03, 0, .27, .3, .29, .95, 6); H(BOX, s * .2, .04, .14, .14, .05, .03, 1, 0, 1, .9); } H(BOX, 0, 0, .1, .1, .04, .04, .4, 8, 1); break;
+      case 'mercek': H(FRUS, 0, .05, -.03, .34, .38, .36, .6, 8); H(BOX, 0, 0, .12, .2, .22, .06, .03, 0); H(CYL, .05, .05, .22, .15, .24, .15, 1, 7, 0, 0, Math.PI / 2); H(CYL, .05, .05, .34, .19, .05, .19, 1, 7, 0, 0, Math.PI / 2); H(SPH, .05, .05, .36, .12, .12, .06, 1, 10, .3, 1); H(BOX, 0, .13, 0, .36, .05, .36, .4, 4); break;
+      case 'halka': H(FRUS, 0, .05, -.02, .33, .4, .35, .68, 8); H(BOX, 0, 0, .13, .17, .2, .06, .03, 0); eyes(.02, .17, .045); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + (e.clock || 0) * .5, r = .36; H(i % 3 ? BOX : SPH, Math.sin(a) * r, .34 + Math.cos(a) * .06, Math.cos(a) * r - .02, i % 3 ? .1 : .11, i % 3 ? .03 : .11, i % 3 ? .1 : .11, 1, i % 3 ? 7 : 10, 0, i % 3 ? .2 : .9); } break;
+      case 'kurma': H(CYL, 0, .03, 0, .3, .34, .3, .95, 7); H(CYL, 0, .22, 0, .36, .05, .36, 1, 7); H(FRUS, 0, .3, 0, .24, .12, .24, .9, 7); H(BOX, 0, .05, .15, .22, .05, .03, .02, 0); H(CYL, 0, -.1, .15, .12, .04, .12, .8, 7, 0, 0, Math.PI / 2); eyes(.05, .16, .06); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; H(BOX, Math.sin(a) * .19, .22, Math.cos(a) * .19, .06, .07, .06, 1, 7); } break;
+      case 'kure': { // halkalı küre: yarılınca halkalar çarpılır, içindeki yıldız kızarır
+        const t = e.clock || 0, p2 = e.phase2, K = (n, r, w, ax, ay) => { const R = M.mul(M.trs(hd[0], hd[1] + .12, hd[2], tw * .5, hy, 0, 1, 1, 1), M.trs(0, 0, 0, ay, ax, 0, 1, 1, 1)); for (let i = 0; i < n; i++) { const f = q => [Math.sin(q) * r, Math.cos(q) * r, 0]; E(BOX, M.mul(R, M.limb(f(i / n * TAU), f((i + 1) / n * TAU), w, w)), 1, 7, 0, .12, 'head'); } };
+        H(CYL, 0, -.12, 0, .2, .16, .2, .8, 7); H(FRUS, 0, -.2, 0, .44, .14, .44, .6, 8); K(14, .36, .05, 0, t * .5); K(14, .31, .045, 1.57 + (p2 ? .5 : 0), t * .5); K(12, .26, .04, .9, -t * .8); H(SPH, 0, .12, 0, .26, .26, .26, 1, 10, p2 ? 1 : .15, 1); if (eye) for (const s of [-1, 1]) H(BOX, s * .07, .13, .12, .05, .05, .05, 1, 0, 1, 1); for (let i = 0; i < 3; i++) { const a = t * (1.2 - i * .3) + i * 2.1, r = .36 - i * .05; H(SPH, Math.sin(a) * r, .12 + Math.sin(a + i) * .1, Math.cos(a) * r, .08, .08, .08, 1, 10, 0, .9); } break; }
       case 'bell': H(CYL, 0, .12, 0, .42, .42, .42, .95, 7); H(CYL, 0, -.08, 0, .54, .08, .54, 1, 7); H(SPH, 0, .34, 0, .24, .16, .24, .9, 7); H(BOX, 0, .02, .2, .05, .26, .05, .02, 0); if (e.phase2) H(BOX, .06, .12, .2, .05, .4, .05, 1, 0, 1, .9, 0, .3); else eyes(-.02, .235, .1); break;
       case 'blind': H(SPH, 0, .04, 0, .27, .36, .29, 1, 8); H(BOX, 0, .07, .02, .3, .09, .31, .3, 8, .9); H(FRUS, 0, .2, -.05, .34, .26, .36, .45, 8); for (let i = 0; i < 5; i++) H(BOX, (i - 2) * .07, .42, -.06, .015, .34, .015, 1, 7, 0, 0, 0, -(i - 2) * .22); break;
       case 'moon': H(CYL, 0, .02, 0, .26, .34, .28, 1, 7); H(BOX, 0, .03, .14, .18, .04, .03, 1, 0, 1, 1); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const a = i * .42 + .2, c = (i + 1) * .42 + .2, r = .4; const p = q => [s * Math.sin(q) * r, .28 + r - Math.cos(q) * r, 0]; const A0 = p(a), A1 = p(c); E(BOX, M.mul(M.trs(hd[0], hd[1], hd[2], tw * .5, hy, 0, 1, 1, 1), M.limb(A0, A1, .1 - i * .018, .06)), 1, 7, 0, .35, 'head'); } break;
@@ -165,7 +186,7 @@ const Rig = (() => {
     if (P.drink) E(CYL, M.box(hl[0], hl[1] + .06, hl[2], .11, .2, .11), 1, 10, 0, .95, 'aL');
     if (L.shield && !lost.aL) { const f = P.hl ? .12 : .06; E(BOX, M.trs(hl[0], hl[1], hl[2] + f, P.hl ? .1 : .9, 0, 0, .52, .72, .07), .85, 7, 0, 0, 'aL'); E(SPH, M.trs(hl[0] + (P.hl ? 0 : .04), hl[1], hl[2] + f + .04, 0, 0, 0, .17, .17, .12), 1, 7, 0, 0, 'aL'); E(BOX, M.trs(hl[0], hl[1], hl[2] + f + .045, P.hl ? .1 : .9, 0, 0, .05, .6, .03), .4, 0, .8, 0, 'aL'); }
     if (e.wpModel === 'bow') { const k = P.bow || 0, c = hl; let p = null; for (let i = -3; i <= 3; i++) { const q = [c[0], c[1] + i * .19, c[2] + .1 - i * i * .025 - k * Math.abs(i) * .02]; if (p) E(BOX, M.limb(p, q, .05, .05), .8, 4, 0, 0, 'aL'); p = q; } const s0 = [c[0], c[1] + .57, c[2] - .12], s1 = [c[0], c[1] - .57, c[2] - .12], sm = [c[0], c[1], c[2] - .12 - k * .4]; E(BOX, M.limb(s0, sm, .015, .015), .9, 0, 0, 0, 'aL'); E(BOX, M.limb(sm, s1, .015, .015), .9, 0, 0, 0, 'aL'); if (k > .1) E(BOX, M.limb(sm, [c[0], c[1], c[2] + .35], .035, .035), 1, 0, k > .85 ? 1 : 0, k > .85 ? 1 : .3, 'aL'); }
-    else if (e.wpModel !== 'none' && !lost.aR) { const lit = P.ph === 1 ? .55 : (P.glow || 0) * .6; if (P.wp) { for (const w of [P.wp, P.w2]) if (w) weapon(e.wpModel, w.h, w.d, w.tan, e.reach, E, w.lit || 0); } else weapon(e.wpModel, hr, d, tan, e.reach, E, lit); if (e.dual && !P.wp) { const d2 = [-d[0], d[1], d[2]], t2 = [-tan[0], tan[1], tan[2]]; weapon(e.wpModel, hl, d2, t2, e.reach, E, lit); } }
+    else if (e.wpModel !== 'none' && !lost.aR) { const lit = P.ph === 1 ? .55 : (P.glow || 0) * .6; if (P.wp) { for (const w of [P.wp, P.w2]) if (w) weapon(L.wk || e.wpModel, w.h, w.d, w.tan, e.reach, E, w.lit || 0); } else weapon(L.wk || e.wpModel, hr, d, tan, e.reach, E, lit); if (e.dual && !P.wp) { const d2 = [-d[0], d[1], d[2]], t2 = [-tan[0], tan[1], tan[2]]; weapon(e.wpModel, hl, d2, t2, e.reach, E, lit); } }
     if (!foe && !e.npc) E(SPH, M.box(.2 * b, hip + .02, .14, .1, .12, .1), 1, 10, 0, .9, 'body'); // belindeki köz
   };
 

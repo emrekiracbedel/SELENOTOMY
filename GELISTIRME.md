@@ -28,13 +28,14 @@ Pencerede açmak için: `npm start -- --pencere`. Oyunda F11 tam ekranı açıp 
 - `js/00-dil.js`: İngilizce sözlük. Metinlerin aslı kodda Türkçe durur; yeni bir metin eklenince karşılığı buraya yazılır
 - `js/10c-dokun.js`: telefon ve tablet için dokunmatik kontroller (yalnız yatay)
 - `masaustu/`: oyun penceresi, kayıt dosyası ve exe oluşturma. `npx electron masaustu/simge.js` Windows, Android ve iPhone simgelerini tek çizimden üretir
-- `indir/`: oyunun hazır Windows sürümü (Git LFS ile tutulur)
+- `indir/`: oyunun hazır Windows, Android ve iPhone paketleri (Git LFS ile tutulur)
+- `web/`: tarayıcı sürümünün simgesi ve link önizleme resmi (`paylas.jpg`, exe'ye girmez)
 - `mobil/`: Android ve iPhone uygulaması (Capacitor). Oyunun kendisi burada değil, paketlerken kopyalanır
 - `test/`: testler ve geliştirme araçları
 
 ## Android paketi
 
-JDK 21 ya da üstü ve Android SDK gerekir. SDK'nın yeri `mobil/android/local.properties` dosyasına `sdk.dir=...` olarak yazılır.
+JDK 21 ya da üstü ve Android SDK gerekir. SDK'nın yeri `mobil/android/local.properties` dosyasına `sdk.dir=...` olarak ya da `ANDROID_HOME` ortam değişkenine yazılır. SDK'da `platforms;android-37.0` paketi kurulu olmalı; eksik derleme araçlarını Gradle kendisi indirir.
 
 ```
 cd mobil
@@ -46,7 +47,7 @@ npm run apk
 
 ## iPhone paketi
 
-Mac ve Xcode gerekir. Mac'te başka kurulum istemeyen hazır projeyi üretmek için:
+Derlemek için Mac ve Xcode gerekir. Mac'te başka kurulum istemeyen hazır proje Windows'ta da üretilir:
 
 ```
 cd mobil
@@ -58,6 +59,10 @@ npm run iphone
 
 `DENEME=1 node mobil/kopyala.js`, oyunda kendi kendine gezip durum yazan bir sürüm çıkarır (`test/iphone.js`). Oyuncuya gidecek pakette kullanma.
 
+## Tarayıcı sürümü
+
+GitHub Pages, `main` dalının kökündeki `index.html` ve `js/` klasörünü yayınlar: [emrekiracbedel.github.io/SELENOTOMY](https://emrekiracbedel.github.io/SELENOTOMY/). `main`'e gönderilen her değişiklik birkaç dakika içinde linke yansır, ayrıca paketlemek gerekmez. Kökteki `.nojekyll` dosyası GitHub'ın dosyaları olduğu gibi sunmasını sağlar, silinmemeli.
+
 ## Testler
 
-`node test/world.test.js` gibi tek tek çalıştırılır: `world`, `sim`, `demirci`, `mola`, `sirlar`, `kilit`, `dil`. `dil` testi İngilizcesi eksik kalan metinleri listeler.
+`node test/world.test.js` gibi tek tek çalıştırılır: `world`, `sim`, `demirci`, `mola`, `sirlar`, `kilit`, `dil`, `denge`, `kenar`, `kule`, `mahzen`, `rasathane`, `son`, `tus`, `ara`. `dil` testi İngilizcesi eksik kalan metinleri listeler.

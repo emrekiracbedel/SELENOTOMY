@@ -22,11 +22,11 @@ const Giz = (() => {
   }
 
   // ── bulmacalar ──
-  const solve = k => {
-    G.S.gates['m_' + k] = 1; const g = puz()[k].gate; G.shake = Math.max(G.shake, .6);
+  const solve = (k, g = puz()[k].gate) => {
+    G.S.gates['m_' + k] = 1; G.shake = Math.max(G.shake, .6);
     if (g) { World.openGate(g); g.openT = G.t; sfx('gate', g.x, g.z); for (const [x, q] of g.cells) G.dust(x + .5, g.y, q + .5, 16, 2.6); glow(g.x, g.y + 1, g.z, 26, 0x9fc4ff); }
     else { const s = puz()[k].sec; World.openSecret(s); z.rev = s.tiles.map((c, i) => [c[2], G.t + i * .075, c[0] + .5, c[1] + .5]); sfx('kor'); }
-    sfx('gizli'); G.msg({ can: 'Dört çan sustu. Mühürlü taş yere indi.', heykel: 'Gölgeler yerine oturdu. Mühürlü taş yere indi.', fener: 'Karanlıkta bir yol belirdi.' }[k], 4.2); G.save();
+    sfx('gizli'); G.msg({ can: 'Dört çan sustu. Mühürlü taş yere indi.', heykel: 'Gölgeler yerine oturdu. Mühürlü taş yere indi.', fener: 'Karanlıkta bir yol belirdi.', goz: 'Göz ışığı gördü ve açıldı. Mühürlü taş yere indi.', goz2: 'Arşivin öbür gözü de açıldı. Mühürlü taş yere indi.' }[k], 4.2); G.save();
   };
   const reset = k => {
     if (k === 'can') { for (const p of puz().can.bells) if (p.down) { p.down = 0; gather(p); show(p.part); G.sparks([p.x, p.y + 2, p.z], 6, { g: -1 }); } z.seq.length = 0; sfx('fog'); G.msg('Sıra yanlıştı. İpler çanları geri çekti.'); }
@@ -45,15 +45,48 @@ const Giz = (() => {
     G.S.cuts++; sfx('chop', p.x, p.z); sfx('blink', p.x, p.z); G.sparks(p.light.slice(0, 3), 14, { sp: 3 }); if (done('fener')) return; const L = puz().fener.lamps;
     if (p.cold) { z.wait = { k: 'fener', t: 1.5 }; G.msg('Soğuk ışık söndü. Yol da seninle birlikte unuttu.'); } else if (!z.wait && L.every(q => q.cold ? !q.out : q.out)) z.wait = { k: 'fener', t: .8 };
   };
-  z.hit = (p, plane, from, how) => ({ sandik: chest, can: ring, heykel: lower, fener: snuff })[p.sp](p, plane, from, how);
+  // ── zangocun çanları: ipi kesilen çan düşer ve susar, dinlenince ya da ölünce yeniden asılır ──
+  const dusur = (p, d) => { p.down = 1; p.light[4] = 0; spill(solid(p.part), p, [d[0] * 1.4, .8, d[1] * 1.4], [d[1] * 2, rnd(-1, 1), -d[0] * 2]); hide(p.part); sfx('can' + p.no, p.x, p.z); G.shake = Math.max(G.shake, .25); G.dust(p.x, p.y + .2, p.z, 8, 2); };
+  const ip = (p, plane, from) => {
+    if (p.down) { sfx('tick', p.x, p.z); return; } dusur(p, away(p, from)); G.S.cuts++; G.hitstop(.06); G.sparks([p.x, p.y + 2, p.z], 8, { sp: 4 }); const e = G.boss; if (!e || e.t !== 'zangoc') return;
+    if (e.act && e.act.type === 'atk' && e.act.m.k === 'cek' && e.act.t < e.act.m.w + e.act.delay) { breakFoe(e); G.say(e, 'İP KOPTU!', { red: 1, big: 1 }); sfx('crit', e.x, e.z); }
+  };
+  z.canlar = () => puz().zangoc.bells.filter(p => !p.down);
+  z.canAs = () => { for (const p of puz().zangoc.bells) if (p.down) { p.down = 0; gather(p); show(p.part); p.light[4] = p.lum; G.sparks(p.light.slice(0, 3), 8, { g: -1 }); } };
+  z.canSus = () => { for (const p of z.canlar()) dusur(p, [rnd(-1, 1), rnd(-1, 1)]); };
+  z.canKur = () => { if (!G.S.dead.zangoc) return z.canAs(); for (const p of z.canlar()) { p.down = 1; p.light[4] = 0; hide(p.part); } };
+  // ── rasathane: ışık pencereden girer, aynaların baktığı yöne gider, gözü bulursa mühür açılır ──
+  const yon = d => [Math.sin(d * Math.PI / 4), Math.cos(d * Math.PI / 4)];
+  z.yol = null; z.isikHesap = () => {
+    const g = puz().goz, yol = []; let x = g.x, q = g.z, d = [0, 1], son = null, gor = null;
+    for (let n = 0; n < 6; n++) {
+      let X = x, Q = q, m = null; for (let L = .1; L < 44; L += .15) { X = x + d[0] * L; Q = q + d[1] * L; m = g.mir.find(p => p !== son && hyp(p.x - X, p.z - Q) < .3); if (m || (gor = g.goz.find(e => hyp(e.x - X, e.z - Q) < .6))) break; if (World.solid(X, Q) && World.floor(X, Q) > g.y + 1.2) break; let hit = 0; World.near(X, Q, .08, p => { if (!p.soft && !p.gate && p.sp !== 'ayna' && p.h > 1.3) hit = 1; }, 1.6); if (hit) break; }
+      yol.push([x, q, m ? m.x : X, m ? m.z : Q]); if (!m) break; x = m.x; q = m.z; d = yon(m.d); son = m;
+    }
+    return z.yol = { yol, gor };
+  };
+  const aynaVur = (p, plane, from, how) => {
+    G.sparks([p.x, p.y + 1.3, p.z], 6, { sp: 3 }); if (p.kubbe) { if (p.yor > G.t) { sfx('tick', p.x, p.z); G.say({ x: p.x, y: p.y, z: p.z, h: 1.8, scale: 1 }, 'ÇATLAK'); return; } p.don = p.don ? 0 : 1; sfx('ayna', p.x, p.z); G.hitstop(.03); return; }
+    p.d = (p.d + (how === 'agir' ? 7 : 1)) % 8; sfx('ayna', p.x, p.z); G.hitstop(.03); z.isikHesap();
+  };
+  z.aynalar = () => G.boss && G.boss.t === 'muneccim' ? puz().kubbe : [];
+  z.aynaKur = () => { for (const p of puz().kubbe) { p.don = 0; p.yor = 0; } };
+  z.yansit = (p, e) => { p.don = 0; p.yor = G.t + 16; G.flash = .35; G.shake = Math.max(G.shake, .8); G.hitstop(.12); G.titre(.6, 1, 260); sfx('cam', p.x, p.z); sfx('crit', e.x, e.z); G.fx.push({ k: 'isin', a: [p.x, p.z], b: [e.x, e.z], y: p.y + 1.3, t: 0, T: .6, own: 1 }); G.sparks([p.x, p.y + 1.3, p.z], 26, { sp: 6 }); };
+  const aynalar = dt => {
+    for (const p of puz().kubbe) p.a = turnTo(p.a, p.a0 + (p.don ? Math.PI : 0), dt * 9);
+    const g = puz().goz; for (const p of g.mir) p.a = turnTo(p.a, p.d * Math.PI / 4, dt * 7); if (!G.pl || hyp(G.pl.x - g.x, G.pl.z - g.z) > 48) return; z.yolT = (z.yolT || 0) - dt; if (z.yolT <= 0 || !z.yol) { z.yolT = .2; z.isikHesap(); }
+    for (const q of g.goz) { if (done(q.k)) { q.dolu = 1; continue; } const on = z.yol.gor === q; q.dolu = clamp((q.dolu || 0) + (on ? dt / 1.1 : -dt * 2), 0, 1); if (q.dolu >= 1 && G.state === 'play') solve(q.k, q.gate); }
+  };
+  z.hit = (p, plane, from, how) => ({ ayna: aynaVur, sandik: chest, can: ring, heykel: lower, fener: snuff, ip })[p.sp](p, plane, from, how);
   const right = { can: () => z.seq.every((n, i) => n === i + 1), heykel: () => puz().heykel.idols.every(p => p.lv === p.tgt), fener: () => puz().fener.lamps.every(q => q.cold ? !q.out : q.out) };
 
   z.load = () => { // kayıttan: açılmış sandıklar ve çözülmüş bulmacalar yerli yerinde
-    const S = G.S; z.seq = []; z.wait = null; z.mum = 0; z.rev = []; for (const c of World.chests) if (S.items[c.id]) { c.open = true; c.p.soft = 1; z.body(c).open = 1; }
+    const S = G.S; z.yol = null; z.seq = []; z.wait = null; z.mum = 0; z.rev = []; for (const c of World.chests) if (S.items[c.id]) { c.open = true; c.p.soft = 1; z.body(c).open = 1; }
     if (done('can')) for (const p of puz().can.bells) { p.down = 1; hide(p.part); } if (done('heykel')) { z.mum = 1; for (const p of puz().heykel.idols) { hide(p.segs.slice(p.tgt).flat()); p.lv = p.tgt; p.h = LV[p.tgt]; } }
     if (done('fener')) { const s = puz().fener.sec; World.openSecret(s); show(s.under); for (const p of puz().fener.lamps) if (!p.cold) { p.out = 1; p.dead = true; p.light[4] = 0; hide(p.ids); } }
   };
   z.update = dt => {
+    aynalar(dt);
     for (let i = z.rev.length - 1; i >= 0; i--) { const [k, t, x, q] = z.rev[i]; if (G.t < t) continue; z.rev.splice(i, 1); show([k]); glow(x, 8.5, q, 4, 0x9fc4ff); sfx('tick', x, q); }
     const w = z.wait; if (w && G.state === 'play' && (w.t -= dt) <= 0) { z.wait = null; right[w.k]() ? solve(w.k) : reset(w.k); }
   };

@@ -32,10 +32,11 @@ const Logo = (() => {
     const s = document.createElement('canvas'); s.width = W; s.height = H; const g = s.getContext('2d'), gr = g.createLinearGradient(0, TOP - 20, 0, BOT + 60);[[0, '#d9d6cc'], [.35, '#f3ead6'], [.66, '#ffcf94'], [.84, '#ff8f45'], [1, '#c43a1e']].forEach(q => gr.addColorStop(...q));
     g.fillStyle = gr; g.globalAlpha = .5; g.fillRect(0, 0, W, H); g.globalAlpha = 1; for (let y = 0, r = 0; y < H; y += 6, r++) { let X = -hash2(r, 3) * 40; while (X < W) { const l = 14 + hash2(r, X | 0) * 34, b = .72 + .28 * hash2(X | 0, r * 7); g.globalAlpha = b; g.fillRect(X, y, l, 4); X += l + 3; } } g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(m, 0, 0); sprite = s;
   }
-  // t: zaman. Kelime tek çizgiyle ikiye ayrılır, yarımlar yalnızca birkaç piksel kayar
-  return (cv, t) => {
-    if (!sprite) build(); if (cv.width !== W) { cv.width = W; cv.height = H; } const g = cv.getContext('2d'), k = t < .9 ? 0 : 1 - Math.pow(1 - Math.min(1, (t - .9) / .7), 3), d = k * (6 + Math.sin(t * .8) * 1.2), yA = 250, yB = 176; g.clearRect(0, 0, W, H);
+  // t: zaman. Kelime tek çizgiyle ikiye ayrılır, yarımlar yalnızca birkaç piksel kayar. o.cizgi: false ise kesik çizgisini sayfa çizer; o.ac: yarımları ayrıca açar
+  // döner: çizginin ne kadarı çizildi (f) ve ne kadar kızgın (hot)
+  return (cv, t, o = {}) => {
+    if (!sprite) build(); if (cv.width !== W) { cv.width = W; cv.height = H; } const g = cv.getContext('2d'), k = t < .9 ? 0 : 1 - Math.pow(1 - Math.min(1, (t - .9) / .7), 3), d = k * (6 + Math.sin(t * .8) * 1.2) + (o.ac || 0), yA = 250, yB = 176; g.clearRect(0, 0, W, H);
     for (const q of [-1, 1]) { g.save(); g.beginPath(); if (q < 0) { g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W, yB - 1.5 * k); g.lineTo(0, yA - 1.5 * k); } else { g.moveTo(0, H); g.lineTo(W, H); g.lineTo(W, yB + 1.5 * k); g.lineTo(0, yA + 1.5 * k); } g.clip(); g.globalAlpha = Math.min(1, t / .8); g.drawImage(sprite, q * -d, q * d * .35); g.restore(); }
-    const f = Math.max(0, Math.min(1, (t - .75) / .35)), hot = .55 + .2 * Math.sin(t * 3.1) + .12 * Math.sin(t * 7.7) + Math.max(0, 1 - Math.abs(t - 1.1) * 2) * .6; if (f > 0) { const l = g.createLinearGradient(0, 0, W, 0); l.addColorStop(0, 'rgba(255,80,40,0)'); l.addColorStop(.12, `rgba(255,96,48,${hot})`); l.addColorStop(.5, `rgba(255,190,120,${hot})`); l.addColorStop(.88, `rgba(255,96,48,${hot})`); l.addColorStop(1, 'rgba(255,80,40,0)'); g.strokeStyle = l; g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, yA); g.lineTo(W * f, yA + (yB - yA) * f); g.stroke(); }
+    const f = Math.max(0, Math.min(1, (t - .75) / .35)), hot = .55 + .2 * Math.sin(t * 3.1) + .12 * Math.sin(t * 7.7) + Math.max(0, 1 - Math.abs(t - 1.1) * 2) * .6; if (f > 0 && o.cizgi !== false) { const l = g.createLinearGradient(0, 0, W, 0); l.addColorStop(0, 'rgba(255,80,40,0)'); l.addColorStop(.12, `rgba(255,96,48,${hot})`); l.addColorStop(.5, `rgba(255,190,120,${hot})`); l.addColorStop(.88, `rgba(255,96,48,${hot})`); l.addColorStop(1, 'rgba(255,80,40,0)'); g.strokeStyle = l; g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, yA); g.lineTo(W * f, yA + (yB - yA) * f); g.stroke(); } return { f, hot };
   };
 })();
